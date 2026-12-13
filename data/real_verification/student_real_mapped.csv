@@ -1,0 +1,41 @@
+uci_record_id,uci_school,uci_G1,uci_G2,uci_G3_20pt,uci_G3_crosswalk_100pt,Hours_Studied,Attendance,Parental_Involvement,Access_to_Resources,Extracurricular_Activities,Sleep_Hours,Previous_Scores,Motivation_Level,Internet_Access,Tutoring_Sessions,Family_Income,Teacher_Quality,School_Type,Peer_Influence,Physical_Activity,Learning_Disabilities,Parental_Education_Level,Distance_from_Home,Gender
+1,MS,6,11,9,70.7,6,94,Low,Low,Yes,7,64,Medium,No,0,Medium,Medium,Public,Positive,3,Yes,College,Near,Male
+2,MS,10,8,9,70.7,32,97,Medium,Low,No,6,73,High,No,0,Medium,Medium,Public,Neutral,3,No,College,Moderate,Male
+3,MS,7,0,0,50.0,6,100,Low,Low,Yes,7,66,Medium,No,0,Medium,Medium,Public,Neutral,5,No,College,Near,Male
+4,GP,7,8,8,68.4,6,64,High,Medium,Yes,7,66,Low,Yes,0,Medium,High,Public,Neutral,1,No,College,Near,Male
+5,MS,8,10,9,70.7,6,89,Low,Low,Yes,6,68,Low,No,0,Low,Medium,Public,Neutral,3,No,High School,Moderate,Male
+6,GP,9,10,10,73.0,6,92,Low,Low,Yes,6,71,Medium,No,0,Low,High,Public,Neutral,5,No,High School,Near,Male
+7,MS,7,8,9,70.7,6,94,Low,Medium,Yes,6,66,Medium,Yes,0,Low,Medium,Public,Neutral,1,No,High School,Near,Female
+8,GP,9,10,10,73.0,6,94,Low,Medium,No,7,71,Medium,Yes,0,Low,High,Public,Positive,5,No,High School,Near,Female
+9,MS,10,8,10,73.0,6,94,Medium,Medium,Yes,7,73,Medium,Yes,0,Low,Medium,Public,Neutral,4,No,High School,Near,Male
+10,MS,8,8,0,50.0,14,100,High,Medium,Yes,6,68,Medium,Yes,2,High,Medium,Public,Neutral,5,No,College,Near,Female
+11,MS,7,9,10,73.0,6,94,High,Medium,Yes,7,66,Medium,Yes,0,High,Medium,Public,Neutral,5,No,Postgraduate,Moderate,Female
+12,MS,9,10,11,75.3,6,97,High,Low,Yes,7,71,Low,No,0,Low,Medium,Public,Positive,3,No,High School,Moderate,Female
+13,MS,11,10,11,75.3,14,97,Low,Medium,Yes,6,75,Medium,Yes,0,Low,Medium,Public,Positive,3,No,High School,Near,Female
+14,GP,12,11,11,75.3,6,89,Medium,Low,Yes,7,78,Medium,No,0,Low,High,Public,Positive,1,No,High School,Near,Female
+15,MS,10,11,11,75.3,6,85,High,Medium,No,7,73,Low,Yes,0,Medium,Medium,Public,Neutral,5,No,College,Near,Female
+16,GP,12,11,11,75.3,32,100,Low,Medium,Yes,7,78,High,Yes,0,Medium,High,Public,Positive,1,No,College,Near,Male
+17,MS,10,11,11,75.3,14,100,Low,Low,No,7,73,Medium,No,0,Low,Medium,Public,Positive,5,No,High School,Near,Male
+18,GP,9,9,11,75.3,6,94,Low,Low,No,7,71,Medium,No,0,Low,High,Public,Positive,2,No,High School,Far,Male
+19,MS,11,11,11,75.3,14,100,High,Medium,Yes,7,75,Medium,Yes,0,High,Medium,Public,Positive,5,No,College,Near,Male
+20,MS,10,9,11,75.3,14,89,Low,Medium,No,6,73,Medium,Yes,0,Low,Medium,Public,Neutral,2,No,High School,Moderate,Male
+21,MS,13,12,13,79.9,14,92,High,Medium,No,7,80,Medium,Yes,0,High,Medium,Public,Neutral,3,No,College,Near,Female
+22,GP,14,12,13,79.9,14,97,Medium,Medium,Yes,6,82,Medium,Yes,2,High,High,Public,Positive,4,No,Postgraduate,Near,Female
+23,MS,12,11,12,77.6,6,100,Medium,Low,Yes,7,78,Medium,No,0,Low,Medium,Public,Positive,2,No,High School,Near,Female
+24,GP,11,11,13,79.9,14,94,High,High,Yes,7,75,Medium,Yes,2,High,High,Public,Positive,2,No,Postgraduate,Near,Male
+25,GP,11,12,14,82.2,23,94,High,Low,No,7,75,High,No,0,Low,High,Public,Neutral,3,No,High School,Near,Female
+26,GP,12,13,13,79.9,23,97,High,Medium,No,6,78,High,Yes,2,High,High,Public,Positive,3,No,Postgraduate,Near,Female
+27,GP,11,12,13,79.9,23,100,High,Medium,Yes,7,75,High,Yes,0,Medium,High,Public,Positive,3,No,College,Near,Female
+28,GP,13,13,13,79.9,6,100,High,Low,No,7,80,Medium,No,2,High,High,Public,Positive,4,No,Postgraduate,Near,Female
+29,GP,15,12,13,79.9,23,97,Low,Low,Yes,7,84,High,No,0,High,High,Public,Positive,4,No,College,Near,Female
+30,MS,12,13,12,77.6,6,85,Low,Medium,Yes,7,78,Medium,Yes,0,Low,Medium,Public,Positive,5,No,High School,Near,Male
+31,MS,17,18,19,93.7,14,94,Low,Medium,Yes,6,89,Medium,Yes,0,High,Medium,Public,Neutral,2,No,Postgraduate,Near,Male
+32,GP,11,15,15,84.5,23,89,Low,Medium,No,7,75,High,Yes,0,Low,High,Public,Neutral,3,No,High School,Near,Female
+33,MS,15,17,17,89.1,14,100,High,Low,Yes,7,84,Medium,No,0,Medium,Medium,Public,Positive,1,No,College,Near,Female
+34,GP,13,15,15,84.5,23,89,High,Medium,No,7,80,High,Yes,0,Medium,High,Public,Positive,1,No,College,Moderate,Female
+35,GP,12,13,15,84.5,14,100,High,Medium,No,7,78,Medium,Yes,0,Medium,High,Public,Neutral,2,No,College,Near,Female
+36,GP,13,14,16,86.8,14,100,Low,Medium,Yes,7,80,Medium,Yes,0,Low,High,Public,Positive,5,No,High School,Near,Male
+37,GP,15,14,17,89.1,23,94,Low,Medium,No,7,84,High,Yes,0,High,High,Public,Positive,4,No,Postgraduate,Near,Male
+38,GP,16,16,16,86.8,32,86,High,Medium,Yes,6,87,High,Yes,0,Medium,High,Public,Neutral,2,No,College,Near,Female
+39,GP,14,16,17,89.1,23,94,Low,Medium,No,7,82,High,Yes,0,Medium,High,Public,Neutral,1,No,College,Near,Female
+40,MS,17,18,18,91.4,14,100,High,Medium,No,7,89,Medium,Yes,0,High,Medium,Public,Positive,4,No,College,Near,Female

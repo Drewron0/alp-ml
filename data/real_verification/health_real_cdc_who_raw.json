@@ -1,0 +1,1183 @@
+{
+  "sources": {
+    "cdc_brfss_nutrition_obesity": "https://data.cdc.gov/resource/hn4x-zwk7.json?$where=yearstart>='2020' AND locationabbr!='US'&$limit=150",
+    "who_gho_bmi": "https://ghoapi.azureedge.net/api/NCD_BMI_MEAN",
+    "worldbank_oop_health": "https://api.worldbank.org/v2/country/USA;IDN;GBR;DEU;JPN/indicator/SH.XPD.OOPC.CH.ZS"
+  },
+  "cdc_sample_count": 150,
+  "who_bmi_count": 0,
+  "cdc_records_preview": [
+    {
+      "yearstart": "2020",
+      "yearend": "2020",
+      "locationabbr": "AL",
+      "locationdesc": "Alabama",
+      "datasource": "Behavioral Risk Factor Surveillance System",
+      "class": "Obesity / Weight Status",
+      "topic": "Obesity / Weight Status",
+      "question": "Percent of adults aged 18 years and older who have obesity",
+      "data_value_type": "Value",
+      "data_value": "41.6",
+      "data_value_alt": "41.6",
+      "low_confidence_limit": "37.1",
+      "high_confidence_limit": "46.3",
+      "sample_size": "739",
+      "income": "$15,000 - $24,999",
+      "geolocation": {
+        "latitude": "32.840571122",
+        "longitude": "-86.631860762",
+        "human_address": "{\"address\": \"\", \"city\": \"\", \"state\": \"\", \"zip\": \"\"}"
+      },
+      "classid": "OWS",
+      "topicid": "OWS1",
+      "questionid": "Q036",
+      "datavaluetypeid": "VALUE",
+      "locationid": "01",
+      "stratificationcategory1": "Income",
+      "stratification1": "$15,000 - $24,999",
+      "stratificationcategoryid1": "INC",
+      "stratificationid1": "INC1525"
+    },
+    {
+      "yearstart": "2020",
+      "yearend": "2020",
+      "locationabbr": "AL",
+      "locationdesc": "Alabama",
+      "datasource": "Behavioral Risk Factor Surveillance System",
+      "class": "Obesity / Weight Status",
+      "topic": "Obesity / Weight Status",
+      "question": "Percent of adults aged 18 years and older who have obesity",
+      "data_value_type": "Value",
+      "data_value": "43.4",
+      "data_value_alt": "43.4",
+      "low_confidence_limit": "37.3",
+      "high_confidence_limit": "49.7",
+      "sample_size": "420",
+      "income": "$25,000 - $34,999",
+      "geolocation": {
+        "latitude": "32.840571122",
+        "longitude": "-86.631860762",
+        "human_address": "{\"address\": \"\", \"city\": \"\", \"state\": \"\", \"zip\": \"\"}"
+      },
+      "classid": "OWS",
+      "topicid": "OWS1",
+      "questionid": "Q036",
+      "datavaluetypeid": "VALUE",
+      "locationid": "01",
+      "stratificationcategory1": "Income",
+      "stratification1": "$25,000 - $34,999",
+      "stratificationcategoryid1": "INC",
+      "stratificationid1": "INC2535"
+    },
+    {
+      "yearstart": "2020",
+      "yearend": "2020",
+      "locationabbr": "AL",
+      "locationdesc": "Alabama",
+      "datasource": "Behavioral Risk Factor Surveillance System",
+      "class": "Obesity / Weight Status",
+      "topic": "Obesity / Weight Status",
+      "question": "Percent of adults aged 18 years and older who have obesity",
+      "data_value_type": "Value",
+      "data_value": "44.3",
+      "data_value_alt": "44.3",
+      "low_confidence_limit": "38.8",
+      "high_confidence_limit": "49.9",
+      "sample_size": "547",
+      "income": "$35,000 - $49,999",
+      "geolocation": {
+        "latitude": "32.840571122",
+        "longitude": "-86.631860762",
+        "human_address": "{\"address\": \"\", \"city\": \"\", \"state\": \"\", \"zip\": \"\"}"
+      },
+      "classid": "OWS",
+      "topicid": "OWS1",
+      "questionid": "Q036",
+      "datavaluetypeid": "VALUE",
+      "locationid": "01",
+      "stratificationcategory1": "Income",
+      "stratification1": "$35,000 - $49,999",
+      "stratificationcategoryid1": "INC",
+      "stratificationid1": "INC3550"
+    },
+    {
+      "yearstart": "2020",
+      "yearend": "2020",
+      "locationabbr": "AL",
+      "locationdesc": "Alabama",
+      "datasource": "Behavioral Risk Factor Surveillance System",
+      "class": "Obesity / Weight Status",
+      "topic": "Obesity / Weight Status",
+      "question": "Percent of adults aged 18 years and older who have obesity",
+      "data_value_type": "Value",
+      "data_value": "39.8",
+      "data_value_alt": "39.8",
+      "low_confidence_limit": "35.1",
+      "high_confidence_limit": "44.7",
+      "sample_size": "673",
+      "income": "$50,000 - $74,999",
+      "geolocation": {
+        "latitude": "32.840571122",
+        "longitude": "-86.631860762",
+        "human_address": "{\"address\": \"\", \"city\": \"\", \"state\": \"\", \"zip\": \"\"}"
+      },
+      "classid": "OWS",
+      "topicid": "OWS1",
+      "questionid": "Q036",
+      "datavaluetypeid": "VALUE",
+      "locationid": "01",
+      "stratificationcategory1": "Income",
+      "stratification1": "$50,000 - $74,999",
+      "stratificationcategoryid1": "INC",
+      "stratificationid1": "INC5075"
+    },
+    {
+      "yearstart": "2020",
+      "yearend": "2020",
+      "locationabbr": "AL",
+      "locationdesc": "Alabama",
+      "datasource": "Behavioral Risk Factor Surveillance System",
+      "class": "Obesity / Weight Status",
+      "topic": "Obesity / Weight Status",
+      "question": "Percent of adults aged 18 years and older who have obesity",
+      "data_value_type": "Value",
+      "data_value": "35.2",
+      "data_value_alt": "35.2",
+      "low_confidence_limit": "32.0",
+      "high_confidence_limit": "38.4",
+      "sample_size": "1310",
+      "income": "$75,000 or greater",
+      "geolocation": {
+        "latitude": "32.840571122",
+        "longitude": "-86.631860762",
+        "human_address": "{\"address\": \"\", \"city\": \"\", \"state\": \"\", \"zip\": \"\"}"
+      },
+      "classid": "OWS",
+      "topicid": "OWS1",
+      "questionid": "Q036",
+      "datavaluetypeid": "VALUE",
+      "locationid": "01",
+      "stratificationcategory1": "Income",
+      "stratification1": "$75,000 or greater",
+      "stratificationcategoryid1": "INC",
+      "stratificationid1": "INC75PLUS"
+    },
+    {
+      "yearstart": "2020",
+      "yearend": "2020",
+      "locationabbr": "AL",
+      "locationdesc": "Alabama",
+      "datasource": "Behavioral Risk Factor Surveillance System",
+      "class": "Obesity / Weight Status",
+      "topic": "Obesity / Weight Status",
+      "question": "Percent of adults aged 18 years and older who have obesity",
+      "data_value_type": "Value",
+      "data_value": "27.1",
+      "data_value_alt": "27.1",
+      "low_confidence_limit": "21.7",
+      "high_confidence_limit": "33.3",
+      "sample_size": "296",
+      "age_years": "18 - 24",
+      "geolocation": {
+        "latitude": "32.840571122",
+        "longitude": "-86.631860762",
+        "human_address": "{\"address\": \"\", \"city\": \"\", \"state\": \"\", \"zip\": \"\"}"
+      },
+      "classid": "OWS",
+      "topicid": "OWS1",
+      "questionid": "Q036",
+      "datavaluetypeid": "VALUE",
+      "locationid": "01",
+      "stratificationcategory1": "Age (years)",
+      "stratification1": "18 - 24",
+      "stratificationcategoryid1": "AGEYR",
+      "stratificationid1": "AGEYR1824"
+    },
+    {
+      "yearstart": "2020",
+      "yearend": "2020",
+      "locationabbr": "AL",
+      "locationdesc": "Alabama",
+      "datasource": "Behavioral Risk Factor Surveillance System",
+      "class": "Obesity / Weight Status",
+      "topic": "Obesity / Weight Status",
+      "question": "Percent of adults aged 18 years and older who have obesity",
+      "data_value_type": "Value",
+      "data_value": "30.3",
+      "data_value_alt": "30.3",
+      "low_confidence_limit": "19.4",
+      "high_confidence_limit": "44.1",
+      "sample_size": "76",
+      "race_ethnicity": "Non-Hispanic 2 or more races",
+      "geolocation": {
+        "latitude": "32.840571122",
+        "longitude": "-86.631860762",
+        "human_address": "{\"address\": \"\", \"city\": \"\", \"state\": \"\", \"zip\": \"\"}"
+      },
+      "classid": "OWS",
+      "topicid": "OWS1",
+      "questionid": "Q036",
+      "datavaluetypeid": "VALUE",
+      "locationid": "01",
+      "stratificationcategory1": "Race/Ethnicity",
+      "stratification1": "Non-Hispanic 2 or more races",
+      "stratificationcategoryid1": "RACE",
+      "stratificationid1": "RACE2PLUS"
+    },
+    {
+      "yearstart": "2020",
+      "yearend": "2020",
+      "locationabbr": "AL",
+      "locationdesc": "Alabama",
+      "datasource": "Behavioral Risk Factor Surveillance System",
+      "class": "Obesity / Weight Status",
+      "topic": "Obesity / Weight Status",
+      "question": "Percent of adults aged 18 years and older who have obesity",
+      "data_value_type": "Value",
+      "data_value": "37.5",
+      "data_value_alt": "37.5",
+      "low_confidence_limit": "32.9",
+      "high_confidence_limit": "42.4",
+      "sample_size": "537",
+      "age_years": "25 - 34",
+      "geolocation": {
+        "latitude": "32.840571122",
+        "longitude": "-86.631860762",
+        "human_address": "{\"address\": \"\", \"city\": \"\", \"state\": \"\", \"zip\": \"\"}"
+      },
+      "classid": "OWS",
+      "topicid": "OWS1",
+      "questionid": "Q036",
+      "datavaluetypeid": "VALUE",
+      "locationid": "01",
+      "stratificationcategory1": "Age (years)",
+      "stratification1": "25 - 34",
+      "stratificationcategoryid1": "AGEYR",
+      "stratificationid1": "AGEYR2534"
+    },
+    {
+      "yearstart": "2020",
+      "yearend": "2020",
+      "locationabbr": "AL",
+      "locationdesc": "Alabama",
+      "datasource": "Behavioral Risk Factor Surveillance System",
+      "class": "Obesity / Weight Status",
+      "topic": "Obesity / Weight Status",
+      "question": "Percent of adults aged 18 years and older who have obesity",
+      "data_value_type": "Value",
+      "data_value": "43.6",
+      "data_value_alt": "43.6",
+      "low_confidence_limit": "39.0",
+      "high_confidence_limit": "48.3",
+      "sample_size": "626",
+      "age_years": "35 - 44",
+      "geolocation": {
+        "latitude": "32.840571122",
+        "longitude": "-86.631860762",
+        "human_address": "{\"address\": \"\", \"city\": \"\", \"state\": \"\", \"zip\": \"\"}"
+      },
+      "classid": "OWS",
+      "topicid": "OWS1",
+      "questionid": "Q036",
+      "datavaluetypeid": "VALUE",
+      "locationid": "01",
+      "stratificationcategory1": "Age (years)",
+      "stratification1": "35 - 44",
+      "stratificationcategoryid1": "AGEYR",
+      "stratificationid1": "AGEYR3544"
+    },
+    {
+      "yearstart": "2020",
+      "yearend": "2020",
+      "locationabbr": "AL",
+      "locationdesc": "Alabama",
+      "datasource": "Behavioral Risk Factor Surveillance System",
+      "class": "Obesity / Weight Status",
+      "topic": "Obesity / Weight Status",
+      "question": "Percent of adults aged 18 years and older who have obesity",
+      "data_value_type": "Value",
+      "data_value": "48.0",
+      "data_value_alt": "48.0",
+      "low_confidence_limit": "43.7",
+      "high_confidence_limit": "52.2",
+      "sample_size": "777",
+      "age_years": "45 - 54",
+      "geolocation": {
+        "latitude": "32.840571122",
+        "longitude": "-86.631860762",
+        "human_address": "{\"address\": \"\", \"city\": \"\", \"state\": \"\", \"zip\": \"\"}"
+      },
+      "classid": "OWS",
+      "topicid": "OWS1",
+      "questionid": "Q036",
+      "datavaluetypeid": "VALUE",
+      "locationid": "01",
+      "stratificationcategory1": "Age (years)",
+      "stratification1": "45 - 54",
+      "stratificationcategoryid1": "AGEYR",
+      "stratificationid1": "AGEYR4554"
+    },
+    {
+      "yearstart": "2020",
+      "yearend": "2020",
+      "locationabbr": "AL",
+      "locationdesc": "Alabama",
+      "datasource": "Behavioral Risk Factor Surveillance System",
+      "class": "Obesity / Weight Status",
+      "topic": "Obesity / Weight Status",
+      "question": "Percent of adults aged 18 years and older who have obesity",
+      "data_value_type": "Value",
+      "data_value": "42.0",
+      "data_value_alt": "42.0",
+      "low_confidence_limit": "38.0",
+      "high_confidence_limit": "46.1",
+      "sample_size": "946",
+      "age_years": "55 - 64",
+      "geolocation": {
+        "latitude": "32.840571122",
+        "longitude": "-86.631860762",
+        "human_address": "{\"address\": \"\", \"city\": \"\", \"state\": \"\", \"zip\": \"\"}"
+      },
+      "classid": "OWS",
+      "topicid": "OWS1",
+      "questionid": "Q036",
+      "datavaluetypeid": "VALUE",
+      "locationid": "01",
+      "stratificationcategory1": "Age (years)",
+      "stratification1": "55 - 64",
+      "stratificationcategoryid1": "AGEYR",
+      "stratificationid1": "AGEYR5564"
+    },
+    {
+      "yearstart": "2020",
+      "yearend": "2020",
+      "locationabbr": "AL",
+      "locationdesc": "Alabama",
+      "datasource": "Behavioral Risk Factor Surveillance System",
+      "class": "Obesity / Weight Status",
+      "topic": "Obesity / Weight Status",
+      "question": "Percent of adults aged 18 years and older who have obesity",
+      "data_value_type": "Value",
+      "data_value": "34.9",
+      "data_value_alt": "34.9",
+      "low_confidence_limit": "31.9",
+      "high_confidence_limit": "38.1",
+      "sample_size": "1791",
+      "age_years": "65 or older",
+      "geolocation": {
+        "latitude": "32.840571122",
+        "longitude": "-86.631860762",
+        "human_address": "{\"address\": \"\", \"city\": \"\", \"state\": \"\", \"zip\": \"\"}"
+      },
+      "classid": "OWS",
+      "topicid": "OWS1",
+      "questionid": "Q036",
+      "datavaluetypeid": "VALUE",
+      "locationid": "01",
+      "stratificationcategory1": "Age (years)",
+      "stratification1": "65 or older",
+      "stratificationcategoryid1": "AGEYR",
+      "stratificationid1": "AGEYR65PLUS"
+    },
+    {
+      "yearstart": "2020",
+      "yearend": "2020",
+      "locationabbr": "AL",
+      "locationdesc": "Alabama",
+      "datasource": "Behavioral Risk Factor Surveillance System",
+      "class": "Obesity / Weight Status",
+      "topic": "Obesity / Weight Status",
+      "question": "Percent of adults aged 18 years and older who have obesity",
+      "data_value_type": "Value",
+      "data_value": "49.7",
+      "data_value_alt": "49.7",
+      "low_confidence_limit": "33.1",
+      "high_confidence_limit": "66.4",
+      "sample_size": "58",
+      "race_ethnicity": "NH American Indian/Alaska Native",
+      "geolocation": {
+        "latitude": "32.840571122",
+        "longitude": "-86.631860762",
+        "human_address": "{\"address\": \"\", \"city\": \"\", \"state\": \"\", \"zip\": \"\"}"
+      },
+      "classid": "OWS",
+      "topicid": "OWS1",
+      "questionid": "Q036",
+      "datavaluetypeid": "VALUE",
+      "locationid": "01",
+      "stratificationcategory1": "Race/Ethnicity",
+      "stratification1": "NH American Indian/Alaska Native",
+      "stratificationcategoryid1": "RACE",
+      "stratificationid1": "RACENAA"
+    },
+    {
+      "yearstart": "2020",
+      "yearend": "2020",
+      "locationabbr": "AL",
+      "locationdesc": "Alabama",
+      "datasource": "Behavioral Risk Factor Surveillance System",
+      "class": "Obesity / Weight Status",
+      "topic": "Obesity / Weight Status",
+      "question": "Percent of adults aged 18 years and older who have obesity",
+      "data_value_type": "Value",
+      "data_value_footnote_symbol": "-",
+      "data_value_footnote": "Data not available because sample size is insufficient or data not reported.",
+      "race_ethnicity": "Non-Hispanic Asian",
+      "geolocation": {
+        "latitude": "32.840571122",
+        "longitude": "-86.631860762",
+        "human_address": "{\"address\": \"\", \"city\": \"\", \"state\": \"\", \"zip\": \"\"}"
+      },
+      "classid": "OWS",
+      "topicid": "OWS1",
+      "questionid": "Q036",
+      "datavaluetypeid": "VALUE",
+      "locationid": "01",
+      "stratificationcategory1": "Race/Ethnicity",
+      "stratification1": "Non-Hispanic Asian",
+      "stratificationcategoryid1": "RACE",
+      "stratificationid1": "RACEASN"
+    },
+    {
+      "yearstart": "2020",
+      "yearend": "2020",
+      "locationabbr": "AL",
+      "locationdesc": "Alabama",
+      "datasource": "Behavioral Risk Factor Surveillance System",
+      "class": "Obesity / Weight Status",
+      "topic": "Obesity / Weight Status",
+      "question": "Percent of adults aged 18 years and older who have obesity",
+      "data_value_type": "Value",
+      "data_value": "36.1",
+      "data_value_alt": "36.1",
+      "low_confidence_limit": "33.3",
+      "high_confidence_limit": "38.9",
+      "sample_size": "1682",
+      "education": "College graduate",
+      "geolocation": {
+        "latitude": "32.840571122",
+        "longitude": "-86.631860762",
+        "human_address": "{\"address\": \"\", \"city\": \"\", \"state\": \"\", \"zip\": \"\"}"
+      },
+      "classid": "OWS",
+      "topicid": "OWS1",
+      "questionid": "Q036",
+      "datavaluetypeid": "VALUE",
+      "locationid": "01",
+      "stratificationcategory1": "Education",
+      "stratification1": "College graduate",
+      "stratificationcategoryid1": "EDU",
+      "stratificationid1": "EDUCOGRAD"
+    },
+    {
+      "yearstart": "2020",
+      "yearend": "2020",
+      "locationabbr": "AL",
+      "locationdesc": "Alabama",
+      "datasource": "Behavioral Risk Factor Surveillance System",
+      "class": "Obesity / Weight Status",
+      "topic": "Obesity / Weight Status",
+      "question": "Percent of adults aged 18 years and older who have obesity",
+      "data_value_type": "Value",
+      "data_value": "33.4",
+      "data_value_alt": "33.4",
+      "low_confidence_limit": "29.0",
+      "high_confidence_limit": "37.9",
+      "sample_size": "809",
+      "income": "Data not reported",
+      "geolocation": {
+        "latitude": "32.840571122",
+        "longitude": "-86.631860762",
+        "human_address": "{\"address\": \"\", \"city\": \"\", \"state\": \"\", \"zip\": \"\"}"
+      },
+      "classid": "OWS",
+      "topicid": "OWS1",
+      "questionid": "Q036",
+      "datavaluetypeid": "VALUE",
+      "locationid": "01",
+      "stratificationcategory1": "Income",
+      "stratification1": "Data not reported",
+      "stratificationcategoryid1": "INC",
+      "stratificationid1": "INCNR"
+    },
+    {
+      "yearstart": "2020",
+      "yearend": "2020",
+      "locationabbr": "AL",
+      "locationdesc": "Alabama",
+      "datasource": "Behavioral Risk Factor Surveillance System",
+      "class": "Obesity / Weight Status",
+      "topic": "Obesity / Weight Status",
+      "question": "Percent of adults aged 18 years and older who have obesity",
+      "data_value_type": "Value",
+      "data_value": "40.3",
+      "data_value_alt": "40.3",
+      "low_confidence_limit": "38.0",
+      "high_confidence_limit": "42.7",
+      "sample_size": "2884",
+      "sex": "Female",
+      "geolocation": {
+        "latitude": "32.840571122",
+        "longitude": "-86.631860762",
+        "human_address": "{\"address\": \"\", \"city\": \"\", \"state\": \"\", \"zip\": \"\"}"
+      },
+      "classid": "OWS",
+      "topicid": "OWS1",
+      "questionid": "Q036",
+      "datavaluetypeid": "VALUE",
+      "locationid": "01",
+      "stratificationcategory1": "Sex",
+      "stratification1": "Female",
+      "stratificationcategoryid1": "SEX",
+      "stratificationid1": "FEMALE"
+    },
+    {
+      "yearstart": "2020",
+      "yearend": "2020",
+      "locationabbr": "AL",
+      "locationdesc": "Alabama",
+      "datasource": "Behavioral Risk Factor Surveillance System",
+      "class": "Obesity / Weight Status",
+      "topic": "Obesity / Weight Status",
+      "question": "Percent of adults aged 18 years and older who have obesity",
+      "data_value_type": "Value",
+      "data_value_footnote_symbol": "-",
+      "data_value_footnote": "Data not available because sample size is insufficient or data not reported.",
+      "race_ethnicity": "NH Hawaiian/Pacific Islander",
+      "geolocation": {
+        "latitude": "32.840571122",
+        "longitude": "-86.631860762",
+        "human_address": "{\"address\": \"\", \"city\": \"\", \"state\": \"\", \"zip\": \"\"}"
+      },
+      "classid": "OWS",
+      "topicid": "OWS1",
+      "questionid": "Q036",
+      "datavaluetypeid": "VALUE",
+      "locationid": "01",
+      "stratificationcategory1": "Race/Ethnicity",
+      "stratification1": "NH Hawaiian/Pacific Islander",
+      "stratificationcategoryid1": "RACE",
+      "stratificationid1": "RACEHPI"
+    },
+    {
+      "yearstart": "2020",
+      "yearend": "2020",
+      "locationabbr": "AL",
+      "locationdesc": "Alabama",
+      "datasource": "Behavioral Risk Factor Surveillance System",
+      "class": "Obesity / Weight Status",
+      "topic": "Obesity / Weight Status",
+      "question": "Percent of adults aged 18 years and older who have obesity",
+      "data_value_type": "Value",
+      "data_value": "39.6",
+      "data_value_alt": "39.6",
+      "low_confidence_limit": "36.4",
+      "high_confidence_limit": "42.8",
+      "sample_size": "1442",
+      "education": "High school graduate",
+      "geolocation": {
+        "latitude": "32.840571122",
+        "longitude": "-86.631860762",
+        "human_address": "{\"address\": \"\", \"city\": \"\", \"state\": \"\", \"zip\": \"\"}"
+      },
+      "classid": "OWS",
+      "topicid": "OWS1",
+      "questionid": "Q036",
+      "datavaluetypeid": "VALUE",
+      "locationid": "01",
+      "stratificationcategory1": "Education",
+      "stratification1": "High school graduate",
+      "stratificationcategoryid1": "EDU",
+      "stratificationid1": "EDUHSGRAD"
+    },
+    {
+      "yearstart": "2020",
+      "yearend": "2020",
+      "locationabbr": "AL",
+      "locationdesc": "Alabama",
+      "datasource": "Behavioral Risk Factor Surveillance System",
+      "class": "Obesity / Weight Status",
+      "topic": "Obesity / Weight Status",
+      "question": "Percent of adults aged 18 years and older who have obesity",
+      "data_value_type": "Value",
+      "data_value": "38.8",
+      "data_value_alt": "38.8",
+      "low_confidence_limit": "26.0",
+      "high_confidence_limit": "53.4",
+      "sample_size": "78",
+      "race_ethnicity": "Hispanic",
+      "geolocation": {
+        "latitude": "32.840571122",
+        "longitude": "-86.631860762",
+        "human_address": "{\"address\": \"\", \"city\": \"\", \"state\": \"\", \"zip\": \"\"}"
+      },
+      "classid": "OWS",
+      "topicid": "OWS1",
+      "questionid": "Q036",
+      "datavaluetypeid": "VALUE",
+      "locationid": "01",
+      "stratificationcategory1": "Race/Ethnicity",
+      "stratification1": "Hispanic",
+      "stratificationcategoryid1": "RACE",
+      "stratificationid1": "RACEHIS"
+    },
+    {
+      "yearstart": "2020",
+      "yearend": "2020",
+      "locationabbr": "AL",
+      "locationdesc": "Alabama",
+      "datasource": "Behavioral Risk Factor Surveillance System",
+      "class": "Obesity / Weight Status",
+      "topic": "Obesity / Weight Status",
+      "question": "Percent of adults aged 18 years and older who have obesity",
+      "data_value_type": "Value",
+      "data_value": "44.0",
+      "data_value_alt": "44.0",
+      "low_confidence_limit": "38.2",
+      "high_confidence_limit": "50.0",
+      "sample_size": "475",
+      "income": "Less than $15,000",
+      "geolocation": {
+        "latitude": "32.840571122",
+        "longitude": "-86.631860762",
+        "human_address": "{\"address\": \"\", \"city\": \"\", \"state\": \"\", \"zip\": \"\"}"
+      },
+      "classid": "OWS",
+      "topicid": "OWS1",
+      "questionid": "Q036",
+      "datavaluetypeid": "VALUE",
+      "locationid": "01",
+      "stratificationcategory1": "Income",
+      "stratification1": "Less than $15,000",
+      "stratificationcategoryid1": "INC",
+      "stratificationid1": "INCLESS15"
+    },
+    {
+      "yearstart": "2020",
+      "yearend": "2020",
+      "locationabbr": "AL",
+      "locationdesc": "Alabama",
+      "datasource": "Behavioral Risk Factor Surveillance System",
+      "class": "Obesity / Weight Status",
+      "topic": "Obesity / Weight Status",
+      "question": "Percent of adults aged 18 years and older who have obesity",
+      "data_value_type": "Value",
+      "data_value": "40.4",
+      "data_value_alt": "40.4",
+      "low_confidence_limit": "34.8",
+      "high_confidence_limit": "46.3",
+      "sample_size": "452",
+      "education": "Less than high school",
+      "geolocation": {
+        "latitude": "32.840571122",
+        "longitude": "-86.631860762",
+        "human_address": "{\"address\": \"\", \"city\": \"\", \"state\": \"\", \"zip\": \"\"}"
+      },
+      "classid": "OWS",
+      "topicid": "OWS1",
+      "questionid": "Q036",
+      "datavaluetypeid": "VALUE",
+      "locationid": "01",
+      "stratificationcategory1": "Education",
+      "stratification1": "Less than high school",
+      "stratificationcategoryid1": "EDU",
+      "stratificationid1": "EDUHS"
+    },
+    {
+      "yearstart": "2020",
+      "yearend": "2020",
+      "locationabbr": "AL",
+      "locationdesc": "Alabama",
+      "datasource": "Behavioral Risk Factor Surveillance System",
+      "class": "Obesity / Weight Status",
+      "topic": "Obesity / Weight Status",
+      "question": "Percent of adults aged 18 years and older who have obesity",
+      "data_value_type": "Value",
+      "data_value": "37.7",
+      "data_value_alt": "37.7",
+      "low_confidence_limit": "35.0",
+      "high_confidence_limit": "40.4",
+      "sample_size": "2089",
+      "sex": "Male",
+      "geolocation": {
+        "latitude": "32.840571122",
+        "longitude": "-86.631860762",
+        "human_address": "{\"address\": \"\", \"city\": \"\", \"state\": \"\", \"zip\": \"\"}"
+      },
+      "classid": "OWS",
+      "topicid": "OWS1",
+      "questionid": "Q036",
+      "datavaluetypeid": "VALUE",
+      "locationid": "01",
+      "stratificationcategory1": "Sex",
+      "stratification1": "Male",
+      "stratificationcategoryid1": "SEX",
+      "stratificationid1": "MALE"
+    },
+    {
+      "yearstart": "2020",
+      "yearend": "2020",
+      "locationabbr": "AL",
+      "locationdesc": "Alabama",
+      "datasource": "Behavioral Risk Factor Surveillance System",
+      "class": "Obesity / Weight Status",
+      "topic": "Obesity / Weight Status",
+      "question": "Percent of adults aged 18 years and older who have obesity",
+      "data_value_type": "Value",
+      "data_value": "48.1",
+      "data_value_alt": "48.1",
+      "low_confidence_limit": "44.5",
+      "high_confidence_limit": "51.8",
+      "sample_size": "1241",
+      "race_ethnicity": "Non-Hispanic Black",
+      "geolocation": {
+        "latitude": "32.840571122",
+        "longitude": "-86.631860762",
+        "human_address": "{\"address\": \"\", \"city\": \"\", \"state\": \"\", \"zip\": \"\"}"
+      },
+      "classid": "OWS",
+      "topicid": "OWS1",
+      "questionid": "Q036",
+      "datavaluetypeid": "VALUE",
+      "locationid": "01",
+      "stratificationcategory1": "Race/Ethnicity",
+      "stratification1": "Non-Hispanic Black",
+      "stratificationcategoryid1": "RACE",
+      "stratificationid1": "RACEBLK"
+    },
+    {
+      "yearstart": "2020",
+      "yearend": "2020",
+      "locationabbr": "AL",
+      "locationdesc": "Alabama",
+      "datasource": "Behavioral Risk Factor Surveillance System",
+      "class": "Obesity / Weight Status",
+      "topic": "Obesity / Weight Status",
+      "question": "Percent of adults aged 18 years and older who have obesity",
+      "data_value_type": "Value",
+      "data_value": "36.2",
+      "data_value_alt": "36.2",
+      "low_confidence_limit": "34.1",
+      "high_confidence_limit": "38.3",
+      "sample_size": "3413",
+      "race_ethnicity": "Non-Hispanic White",
+      "geolocation": {
+        "latitude": "32.840571122",
+        "longitude": "-86.631860762",
+        "human_address": "{\"address\": \"\", \"city\": \"\", \"state\": \"\", \"zip\": \"\"}"
+      },
+      "classid": "OWS",
+      "topicid": "OWS1",
+      "questionid": "Q036",
+      "datavaluetypeid": "VALUE",
+      "locationid": "01",
+      "stratificationcategory1": "Race/Ethnicity",
+      "stratification1": "Non-Hispanic White",
+      "stratificationcategoryid1": "RACE",
+      "stratificationid1": "RACEWHT"
+    }
+  ],
+  "who_bmi_preview": [],
+  "worldbank_oop": [
+    {
+      "indicator": {
+        "id": "SH.XPD.OOPC.CH.ZS",
+        "value": "Out-of-pocket expenditure (% of current health expenditure)"
+      },
+      "country": {
+        "id": "DE",
+        "value": "Germany"
+      },
+      "countryiso3code": "DEU",
+      "date": "2025",
+      "value": null,
+      "unit": "",
+      "obs_status": "",
+      "decimal": 2
+    },
+    {
+      "indicator": {
+        "id": "SH.XPD.OOPC.CH.ZS",
+        "value": "Out-of-pocket expenditure (% of current health expenditure)"
+      },
+      "country": {
+        "id": "DE",
+        "value": "Germany"
+      },
+      "countryiso3code": "DEU",
+      "date": "2024",
+      "value": 10.7067318,
+      "unit": "",
+      "obs_status": "",
+      "decimal": 2
+    },
+    {
+      "indicator": {
+        "id": "SH.XPD.OOPC.CH.ZS",
+        "value": "Out-of-pocket expenditure (% of current health expenditure)"
+      },
+      "country": {
+        "id": "DE",
+        "value": "Germany"
+      },
+      "countryiso3code": "DEU",
+      "date": "2023",
+      "value": 11.05290699,
+      "unit": "",
+      "obs_status": "",
+      "decimal": 2
+    },
+    {
+      "indicator": {
+        "id": "SH.XPD.OOPC.CH.ZS",
+        "value": "Out-of-pocket expenditure (% of current health expenditure)"
+      },
+      "country": {
+        "id": "DE",
+        "value": "Germany"
+      },
+      "countryiso3code": "DEU",
+      "date": "2022",
+      "value": 10.43201256,
+      "unit": "",
+      "obs_status": "",
+      "decimal": 2
+    },
+    {
+      "indicator": {
+        "id": "SH.XPD.OOPC.CH.ZS",
+        "value": "Out-of-pocket expenditure (% of current health expenditure)"
+      },
+      "country": {
+        "id": "DE",
+        "value": "Germany"
+      },
+      "countryiso3code": "DEU",
+      "date": "2021",
+      "value": 11.36333561,
+      "unit": "",
+      "obs_status": "",
+      "decimal": 2
+    },
+    {
+      "indicator": {
+        "id": "SH.XPD.OOPC.CH.ZS",
+        "value": "Out-of-pocket expenditure (% of current health expenditure)"
+      },
+      "country": {
+        "id": "DE",
+        "value": "Germany"
+      },
+      "countryiso3code": "DEU",
+      "date": "2020",
+      "value": 11.3380394,
+      "unit": "",
+      "obs_status": "",
+      "decimal": 2
+    },
+    {
+      "indicator": {
+        "id": "SH.XPD.OOPC.CH.ZS",
+        "value": "Out-of-pocket expenditure (% of current health expenditure)"
+      },
+      "country": {
+        "id": "DE",
+        "value": "Germany"
+      },
+      "countryiso3code": "DEU",
+      "date": "2019",
+      "value": 12.37548542,
+      "unit": "",
+      "obs_status": "",
+      "decimal": 2
+    },
+    {
+      "indicator": {
+        "id": "SH.XPD.OOPC.CH.ZS",
+        "value": "Out-of-pocket expenditure (% of current health expenditure)"
+      },
+      "country": {
+        "id": "DE",
+        "value": "Germany"
+      },
+      "countryiso3code": "DEU",
+      "date": "2018",
+      "value": 12.1757164,
+      "unit": "",
+      "obs_status": "",
+      "decimal": 2
+    },
+    {
+      "indicator": {
+        "id": "SH.XPD.OOPC.CH.ZS",
+        "value": "Out-of-pocket expenditure (% of current health expenditure)"
+      },
+      "country": {
+        "id": "DE",
+        "value": "Germany"
+      },
+      "countryiso3code": "DEU",
+      "date": "2017",
+      "value": 12.01707077,
+      "unit": "",
+      "obs_status": "",
+      "decimal": 2
+    },
+    {
+      "indicator": {
+        "id": "SH.XPD.OOPC.CH.ZS",
+        "value": "Out-of-pocket expenditure (% of current health expenditure)"
+      },
+      "country": {
+        "id": "DE",
+        "value": "Germany"
+      },
+      "countryiso3code": "DEU",
+      "date": "2016",
+      "value": 12.18544674,
+      "unit": "",
+      "obs_status": "",
+      "decimal": 2
+    },
+    {
+      "indicator": {
+        "id": "SH.XPD.OOPC.CH.ZS",
+        "value": "Out-of-pocket expenditure (% of current health expenditure)"
+      },
+      "country": {
+        "id": "DE",
+        "value": "Germany"
+      },
+      "countryiso3code": "DEU",
+      "date": "2015",
+      "value": 12.35095024,
+      "unit": "",
+      "obs_status": "",
+      "decimal": 2
+    },
+    {
+      "indicator": {
+        "id": "SH.XPD.OOPC.CH.ZS",
+        "value": "Out-of-pocket expenditure (% of current health expenditure)"
+      },
+      "country": {
+        "id": "DE",
+        "value": "Germany"
+      },
+      "countryiso3code": "DEU",
+      "date": "2014",
+      "value": 12.35032654,
+      "unit": "",
+      "obs_status": "",
+      "decimal": 2
+    },
+    {
+      "indicator": {
+        "id": "SH.XPD.OOPC.CH.ZS",
+        "value": "Out-of-pocket expenditure (% of current health expenditure)"
+      },
+      "country": {
+        "id": "DE",
+        "value": "Germany"
+      },
+      "countryiso3code": "DEU",
+      "date": "2013",
+      "value": 12.68544769,
+      "unit": "",
+      "obs_status": "",
+      "decimal": 2
+    },
+    {
+      "indicator": {
+        "id": "SH.XPD.OOPC.CH.ZS",
+        "value": "Out-of-pocket expenditure (% of current health expenditure)"
+      },
+      "country": {
+        "id": "DE",
+        "value": "Germany"
+      },
+      "countryiso3code": "DEU",
+      "date": "2012",
+      "value": 13.48985386,
+      "unit": "",
+      "obs_status": "",
+      "decimal": 2
+    },
+    {
+      "indicator": {
+        "id": "SH.XPD.OOPC.CH.ZS",
+        "value": "Out-of-pocket expenditure (% of current health expenditure)"
+      },
+      "country": {
+        "id": "DE",
+        "value": "Germany"
+      },
+      "countryiso3code": "DEU",
+      "date": "2011",
+      "value": 13.32311726,
+      "unit": "",
+      "obs_status": "",
+      "decimal": 2
+    },
+    {
+      "indicator": {
+        "id": "SH.XPD.OOPC.CH.ZS",
+        "value": "Out-of-pocket expenditure (% of current health expenditure)"
+      },
+      "country": {
+        "id": "DE",
+        "value": "Germany"
+      },
+      "countryiso3code": "DEU",
+      "date": "2010",
+      "value": 13.30298233,
+      "unit": "",
+      "obs_status": "",
+      "decimal": 2
+    },
+    {
+      "indicator": {
+        "id": "SH.XPD.OOPC.CH.ZS",
+        "value": "Out-of-pocket expenditure (% of current health expenditure)"
+      },
+      "country": {
+        "id": "DE",
+        "value": "Germany"
+      },
+      "countryiso3code": "DEU",
+      "date": "2009",
+      "value": 13.26327801,
+      "unit": "",
+      "obs_status": "",
+      "decimal": 2
+    },
+    {
+      "indicator": {
+        "id": "SH.XPD.OOPC.CH.ZS",
+        "value": "Out-of-pocket expenditure (% of current health expenditure)"
+      },
+      "country": {
+        "id": "DE",
+        "value": "Germany"
+      },
+      "countryiso3code": "DEU",
+      "date": "2008",
+      "value": 13.46302605,
+      "unit": "",
+      "obs_status": "",
+      "decimal": 2
+    },
+    {
+      "indicator": {
+        "id": "SH.XPD.OOPC.CH.ZS",
+        "value": "Out-of-pocket expenditure (% of current health expenditure)"
+      },
+      "country": {
+        "id": "DE",
+        "value": "Germany"
+      },
+      "countryiso3code": "DEU",
+      "date": "2007",
+      "value": 13.76033401,
+      "unit": "",
+      "obs_status": "",
+      "decimal": 2
+    },
+    {
+      "indicator": {
+        "id": "SH.XPD.OOPC.CH.ZS",
+        "value": "Out-of-pocket expenditure (% of current health expenditure)"
+      },
+      "country": {
+        "id": "DE",
+        "value": "Germany"
+      },
+      "countryiso3code": "DEU",
+      "date": "2006",
+      "value": 13.89503765,
+      "unit": "",
+      "obs_status": "",
+      "decimal": 2
+    },
+    {
+      "indicator": {
+        "id": "SH.XPD.OOPC.CH.ZS",
+        "value": "Out-of-pocket expenditure (% of current health expenditure)"
+      },
+      "country": {
+        "id": "DE",
+        "value": "Germany"
+      },
+      "countryiso3code": "DEU",
+      "date": "2005",
+      "value": 13.56490993,
+      "unit": "",
+      "obs_status": "",
+      "decimal": 2
+    },
+    {
+      "indicator": {
+        "id": "SH.XPD.OOPC.CH.ZS",
+        "value": "Out-of-pocket expenditure (% of current health expenditure)"
+      },
+      "country": {
+        "id": "DE",
+        "value": "Germany"
+      },
+      "countryiso3code": "DEU",
+      "date": "2004",
+      "value": 13.49405193,
+      "unit": "",
+      "obs_status": "",
+      "decimal": 2
+    },
+    {
+      "indicator": {
+        "id": "SH.XPD.OOPC.CH.ZS",
+        "value": "Out-of-pocket expenditure (% of current health expenditure)"
+      },
+      "country": {
+        "id": "DE",
+        "value": "Germany"
+      },
+      "countryiso3code": "DEU",
+      "date": "2003",
+      "value": 12.26404381,
+      "unit": "",
+      "obs_status": "",
+      "decimal": 2
+    },
+    {
+      "indicator": {
+        "id": "SH.XPD.OOPC.CH.ZS",
+        "value": "Out-of-pocket expenditure (% of current health expenditure)"
+      },
+      "country": {
+        "id": "DE",
+        "value": "Germany"
+      },
+      "countryiso3code": "DEU",
+      "date": "2002",
+      "value": 12.04771709,
+      "unit": "",
+      "obs_status": "",
+      "decimal": 2
+    },
+    {
+      "indicator": {
+        "id": "SH.XPD.OOPC.CH.ZS",
+        "value": "Out-of-pocket expenditure (% of current health expenditure)"
+      },
+      "country": {
+        "id": "DE",
+        "value": "Germany"
+      },
+      "countryiso3code": "DEU",
+      "date": "2001",
+      "value": 11.78136063,
+      "unit": "",
+      "obs_status": "",
+      "decimal": 2
+    }
+  ]
+}

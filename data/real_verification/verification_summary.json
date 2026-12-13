@@ -1,0 +1,51 @@
+{
+  "health": {
+    "n_profiles": 16,
+    "nonsmoker_mean_pred": 8147.06,
+    "smoker_mean_pred": 19062.96,
+    "smoker_multiplier": 2.34,
+    "monotonic_check_passed": true
+  },
+  "student": {
+    "n_students": 40,
+    "corr_with_real_uci_G3": 0.3989,
+    "corr_non_dropout_uci_G3": 0.5755,
+    "low_performing_uci_mean_pred": 64.41,
+    "high_performing_uci_mean_pred": 70.36,
+    "at_risk_flagged_count": 15,
+    "monotonic_rank_passed": true
+  },
+  "phishing": {
+    "n_urls": 30,
+    "overall_accuracy": 0.9,
+    "phishing_recall": 0.9333,
+    "legitimate_recall": 0.8667,
+    "phishing_f1": 0.9032,
+    "misclassified_urls": [
+      {
+        "url": "https://www.bbc.com",
+        "true_label": 1,
+        "pred_label": 0,
+        "pred_phishing_prob": 0.6734,
+        "inference_mode": "LIVE_URL_PLUS_DOM",
+        "http_status": 200.0
+      },
+      {
+        "url": "https://www.cloudflare.com",
+        "true_label": 1,
+        "pred_label": 0,
+        "pred_phishing_prob": 0.9854,
+        "inference_mode": "LIVE_URL_PLUS_DOM",
+        "http_status": 200.0
+      },
+      {
+        "url": "http://www.roblox.com.pt/users/133565866456/profile/",
+        "true_label": 0,
+        "pred_label": 1,
+        "pred_phishing_prob": 0.0,
+        "inference_mode": "LIVE_URL_PLUS_DOM",
+        "http_status": 200.0
+      }
+    ]
+  }
+}
