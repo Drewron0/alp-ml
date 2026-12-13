@@ -1,0 +1,327 @@
+{
+  "domain": "student",
+  "title": "EduEquity Advisor (SDG 4 & SDG 10)",
+  "regression_champion": "LinearRegression",
+  "classification_champion": "LogisticRegression",
+  "at_risk_score_cutoff": 64.0,
+  "tuned_probability_threshold": 0.6,
+  "tuned_recall": 0.9863,
+  "tuned_f2": 0.9802,
+  "dataset": {
+    "total_rows": 6607,
+    "train_rows": 5285,
+    "test_rows": 1322,
+    "anomalous_score_gt_100": 1,
+    "isolation_forest_anomalies": 67
+  },
+  "regression_metrics": {
+    "model": "LinearRegression",
+    "cv_r2": 0.7356,
+    "cv_mae": 0.486,
+    "cv_rmse": 1.969,
+    "train_r2": 0.7381,
+    "test_r2": 0.6898,
+    "test_mae": 0.531,
+    "test_rmse": 2.266
+  },
+  "classification_metrics": {
+    "model": "LogisticRegression",
+    "cv_auc": 0.9971,
+    "cv_f1": 0.9496,
+    "cv_recall": 0.9957,
+    "test_auc": 0.9979,
+    "test_acc": 0.9766,
+    "test_precision": 0.9114,
+    "test_recall": 0.9897,
+    "test_f1": 0.9489
+  },
+  "regression_leaderboard": [
+    {
+      "model": "LinearRegression",
+      "cv_r2": 0.7356,
+      "cv_mae": 0.486,
+      "cv_rmse": 1.969,
+      "train_r2": 0.7381,
+      "test_r2": 0.6898,
+      "test_mae": 0.531,
+      "test_rmse": 2.266
+    },
+    {
+      "model": "Ridge",
+      "cv_r2": 0.7356,
+      "cv_mae": 0.488,
+      "cv_rmse": 1.969,
+      "train_r2": 0.7381,
+      "test_r2": 0.6898,
+      "test_mae": 0.533,
+      "test_rmse": 2.266
+    },
+    {
+      "model": "SVR_RBF",
+      "cv_r2": 0.7263,
+      "cv_mae": 0.54,
+      "cv_rmse": 2.004,
+      "train_r2": 0.7575,
+      "test_r2": 0.6769,
+      "test_mae": 0.587,
+      "test_rmse": 2.313
+    },
+    {
+      "model": "CatBoost",
+      "cv_r2": 0.7249,
+      "cv_mae": 0.61,
+      "cv_rmse": 2.009,
+      "train_r2": 0.7787,
+      "test_r2": 0.6794,
+      "test_mae": 0.653,
+      "test_rmse": 2.304
+    },
+    {
+      "model": "XGBoost",
+      "cv_r2": 0.7098,
+      "cv_mae": 0.704,
+      "cv_rmse": 2.063,
+      "train_r2": 0.8316,
+      "test_r2": 0.6746,
+      "test_mae": 0.731,
+      "test_rmse": 2.321
+    },
+    {
+      "model": "LightGBM",
+      "cv_r2": 0.7102,
+      "cv_mae": 0.73,
+      "cv_rmse": 2.063,
+      "train_r2": 0.7913,
+      "test_r2": 0.6701,
+      "test_mae": 0.756,
+      "test_rmse": 2.337
+    },
+    {
+      "model": "RandomForest",
+      "cv_r2": 0.6822,
+      "cv_mae": 0.919,
+      "cv_rmse": 2.161,
+      "train_r2": 0.8271,
+      "test_r2": 0.6418,
+      "test_mae": 0.953,
+      "test_rmse": 2.436
+    },
+    {
+      "model": "MLP_NeuralNet",
+      "cv_r2": 0.6453,
+      "cv_mae": 1.087,
+      "cv_rmse": 2.284,
+      "train_r2": 0.7698,
+      "test_r2": 0.6262,
+      "test_mae": 1.069,
+      "test_rmse": 2.488
+    }
+  ],
+  "classification_leaderboard": [
+    {
+      "model": "LogisticRegression",
+      "cv_auc": 0.9971,
+      "cv_f1": 0.9496,
+      "cv_recall": 0.9957,
+      "test_auc": 0.9979,
+      "test_acc": 0.9766,
+      "test_precision": 0.9114,
+      "test_recall": 0.9897,
+      "test_f1": 0.9489
+    },
+    {
+      "model": "MLP_NeuralNet",
+      "cv_auc": 0.9963,
+      "cv_f1": 0.9509,
+      "cv_recall": 0.9415,
+      "test_auc": 0.9978,
+      "test_acc": 0.9834,
+      "test_precision": 0.959,
+      "test_recall": 0.9656,
+      "test_f1": 0.9623
+    },
+    {
+      "model": "SVC_RBF",
+      "cv_auc": 0.9946,
+      "cv_f1": 0.9314,
+      "cv_recall": 0.9604,
+      "test_auc": 0.995,
+      "test_acc": 0.972,
+      "test_precision": 0.9379,
+      "test_recall": 0.9347,
+      "test_f1": 0.9363
+    },
+    {
+      "model": "CatBoost",
+      "cv_auc": 0.9931,
+      "cv_f1": 0.9006,
+      "cv_recall": 0.9776,
+      "test_auc": 0.9929,
+      "test_acc": 0.9455,
+      "test_precision": 0.8192,
+      "test_recall": 0.9656,
+      "test_f1": 0.8864
+    },
+    {
+      "model": "XGBoost",
+      "cv_auc": 0.9889,
+      "cv_f1": 0.8912,
+      "cv_recall": 0.9526,
+      "test_auc": 0.986,
+      "test_acc": 0.9334,
+      "test_precision": 0.8012,
+      "test_recall": 0.9278,
+      "test_f1": 0.8599
+    },
+    {
+      "model": "LightGBM",
+      "cv_auc": 0.9889,
+      "cv_f1": 0.8927,
+      "cv_recall": 0.9544,
+      "test_auc": 0.9861,
+      "test_acc": 0.9327,
+      "test_precision": 0.7971,
+      "test_recall": 0.9313,
+      "test_f1": 0.859
+    },
+    {
+      "model": "RandomForest",
+      "cv_auc": 0.9793,
+      "cv_f1": 0.8388,
+      "cv_recall": 0.913,
+      "test_auc": 0.9739,
+      "test_acc": 0.9107,
+      "test_precision": 0.7437,
+      "test_recall": 0.9072,
+      "test_f1": 0.8173
+    },
+    {
+      "model": "DecisionTree_Pruned",
+      "cv_auc": 0.9279,
+      "cv_f1": 0.74,
+      "cv_recall": 0.8785,
+      "test_auc": 0.9269,
+      "test_acc": 0.8828,
+      "test_precision": 0.6848,
+      "test_recall": 0.866,
+      "test_f1": 0.7648
+    }
+  ],
+  "clustering": {
+    "k": 4,
+    "silhouette": 0.1764,
+    "davies_bouldin": 1.5299,
+    "dbscan_outliers": 30,
+    "persona_names": {
+      "0": "Resource-Supported Steady Learner",
+      "1": "Resilient Self-Starter (High Effort, Higher Barriers)",
+      "2": "Resource-Supported Steady Learner #2",
+      "3": "Priority Equity Cohort (Resource & Commute Barriers)"
+    },
+    "persona_cols": [
+      "Hours_Studied",
+      "Attendance",
+      "Previous_Scores",
+      "support_index",
+      "equity_barrier_index",
+      "academic_engagement"
+    ]
+  },
+  "feature_weights": [
+    {
+      "feature": "Attendance",
+      "weight_pct": 47.8
+    },
+    {
+      "feature": "Hours_Studied",
+      "weight_pct": 25.64
+    },
+    {
+      "feature": "Parental_Involvement",
+      "weight_pct": 5.27
+    },
+    {
+      "feature": "Previous_Scores",
+      "weight_pct": 4.39
+    },
+    {
+      "feature": "Access_to_Resources",
+      "weight_pct": 4.08
+    },
+    {
+      "feature": "Tutoring_Sessions",
+      "weight_pct": 3.39
+    },
+    {
+      "feature": "Peer_Influence",
+      "weight_pct": 1.49
+    },
+    {
+      "feature": "Family_Income",
+      "weight_pct": 1.28
+    }
+  ],
+  "safety_gates": [
+    {
+      "name": "Regression Generalization Gap (Train vs Test R2)",
+      "passed": true,
+      "detail": "train=0.7381, test=0.6898, gap=+0.0483 (limit=0.1000)"
+    },
+    {
+      "name": "SDG-4 Domain Invariant (Supported High-Engagement > At-Risk Profile)",
+      "passed": true,
+      "detail": "low=50.6115, high=80.5466, delta=+29.9352"
+    },
+    {
+      "name": "Finite Predictions on Holdout (with Missing Imputation)",
+      "passed": true,
+      "detail": "checked 1322 predictions, finite=True"
+    },
+    {
+      "name": "Early-Warning Sensitivity Gate (Recall >= 70%, AUC >= 0.85)",
+      "passed": true,
+      "detail": "tuned_thresh=0.6, recall=0.9863, f2=0.9802, auc=0.9979"
+    }
+  ],
+  "fairness_audit": {
+    "gender": [
+      {
+        "group": "Female",
+        "count": 545,
+        "mae": 0.474,
+        "rmse": 1.906,
+        "mean_bias": 0.085
+      },
+      {
+        "group": "Male",
+        "count": 777,
+        "mae": 0.571,
+        "rmse": 2.488,
+        "mean_bias": -0.167
+      }
+    ],
+    "family_income": [
+      {
+        "group": "High",
+        "count": 225,
+        "mae": 0.614,
+        "rmse": 2.484,
+        "mean_bias": -0.049
+      },
+      {
+        "group": "Low",
+        "count": 525,
+        "mae": 0.533,
+        "rmse": 2.255,
+        "mean_bias": -0.074
+      },
+      {
+        "group": "Medium",
+        "count": 572,
+        "mae": 0.496,
+        "rmse": 2.185,
+        "mean_bias": -0.06
+      }
+    ]
+  }
+}

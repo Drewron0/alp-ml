@@ -1,0 +1,227 @@
+{
+  "domain": "phishing",
+  "title": "PhishGuard Sentinel (SDG 9 & SDG 16)",
+  "champion_model": "LightGBM",
+  "label_convention": {
+    "1": "Legitimate",
+    "0": "Phishing"
+  },
+  "dataset": {
+    "total_rows": 235795,
+    "train_rows": 184468,
+    "test_rows": 51327,
+    "unique_root_domains_total": 167215,
+    "n_dom_prod_features": 48,
+    "n_url_fallback_features": 16
+  },
+  "metrics": {
+    "model": "LightGBM",
+    "accuracy": 0.9991,
+    "roc_auc": 0.99998,
+    "phish_precision": 0.9997,
+    "phish_recall": 0.9983,
+    "phish_f1": 0.999,
+    "brier": 0.00079,
+    "train_accuracy": 1.0,
+    "https_slice_acc": 0.9997,
+    "https_slice_phish_recall": 0.9995
+  },
+  "url_fallback_metrics": {
+    "accuracy": 0.8737,
+    "roc_auc": 0.91811,
+    "phish_precision": 0.96,
+    "phish_recall": 0.7615,
+    "phish_f1": 0.8493,
+    "brier": 0.09569
+  },
+  "leaky_benchmark_metrics": {
+    "accuracy": 1.0,
+    "roc_auc": 1.0,
+    "phish_precision": 1.0,
+    "phish_recall": 1.0,
+    "phish_f1": 1.0,
+    "brier": 0.0
+  },
+  "zeroday_isolation_forest": {
+    "phishing_anomaly_flag_rate": 0.7032,
+    "legit_false_flag_rate": 0.0286
+  },
+  "calibration_bins": {
+    "mean_predicted_phish_prob": [
+      0.0005,
+      0.2899,
+      0.4963,
+      0.7201,
+      0.9996
+    ],
+    "empirical_phish_rate": [
+      0.001,
+      0.25,
+      0.5,
+      0.7917,
+      1.0
+    ]
+  },
+  "feature_weights": [
+    {
+      "feature": "LargestLineLength",
+      "weight_pct": 12.58
+    },
+    {
+      "feature": "LineOfCode",
+      "weight_pct": 11.56
+    },
+    {
+      "feature": "tld_legit_prior",
+      "weight_pct": 5.56
+    },
+    {
+      "feature": "NoOfImage",
+      "weight_pct": 5.46
+    },
+    {
+      "feature": "host_len_no_www",
+      "weight_pct": 4.85
+    },
+    {
+      "feature": "host_entropy",
+      "weight_pct": 4.81
+    },
+    {
+      "feature": "total_links",
+      "weight_pct": 4.69
+    },
+    {
+      "feature": "js_per_loc",
+      "weight_pct": 4.01
+    },
+    {
+      "feature": "DomainTitleMatchScore",
+      "weight_pct": 3.76
+    },
+    {
+      "feature": "NoOfExternalRef",
+      "weight_pct": 3.76
+    }
+  ],
+  "leaderboard": [
+    {
+      "model": "LightGBM",
+      "accuracy": 0.9991,
+      "roc_auc": 0.99998,
+      "phish_precision": 0.9997,
+      "phish_recall": 0.9983,
+      "phish_f1": 0.999,
+      "brier": 0.00079,
+      "train_accuracy": 1.0,
+      "https_slice_acc": 0.9997,
+      "https_slice_phish_recall": 0.9995
+    },
+    {
+      "model": "XGBoost",
+      "accuracy": 0.9989,
+      "roc_auc": 0.99998,
+      "phish_precision": 0.9995,
+      "phish_recall": 0.9981,
+      "phish_f1": 0.9988,
+      "brier": 0.00087,
+      "train_accuracy": 0.9998,
+      "https_slice_acc": 0.9995,
+      "https_slice_phish_recall": 0.9994
+    },
+    {
+      "model": "CatBoost",
+      "accuracy": 0.9988,
+      "roc_auc": 0.99998,
+      "phish_precision": 0.9996,
+      "phish_recall": 0.9978,
+      "phish_f1": 0.9987,
+      "brier": 0.00101,
+      "train_accuracy": 0.999,
+      "https_slice_acc": 0.9995,
+      "https_slice_phish_recall": 0.9991
+    },
+    {
+      "model": "MLP_NeuralNet",
+      "accuracy": 0.9982,
+      "roc_auc": 0.99996,
+      "phish_precision": 0.9984,
+      "phish_recall": 0.9977,
+      "phish_f1": 0.9981,
+      "brier": 0.00151,
+      "train_accuracy": 0.9993,
+      "https_slice_acc": 0.9987,
+      "https_slice_phish_recall": 0.9989
+    },
+    {
+      "model": "RandomForest",
+      "accuracy": 0.9977,
+      "roc_auc": 0.99997,
+      "phish_precision": 0.999,
+      "phish_recall": 0.996,
+      "phish_f1": 0.9975,
+      "brier": 0.00291,
+      "train_accuracy": 0.9988,
+      "https_slice_acc": 0.9985,
+      "https_slice_phish_recall": 0.9971
+    },
+    {
+      "model": "LogisticRegression",
+      "accuracy": 0.9971,
+      "roc_auc": 0.99991,
+      "phish_precision": 0.9971,
+      "phish_recall": 0.9967,
+      "phish_f1": 0.9969,
+      "brier": 0.00241,
+      "train_accuracy": 0.9968,
+      "https_slice_acc": 0.9979,
+      "https_slice_phish_recall": 0.9989
+    },
+    {
+      "model": "SVC_RBF_15k",
+      "accuracy": 0.9943,
+      "roc_auc": 0.99972,
+      "phish_precision": 0.9953,
+      "phish_recall": 0.9926,
+      "phish_f1": 0.9939,
+      "brier": 0.00504,
+      "train_accuracy": 0.9972,
+      "https_slice_acc": 0.9958,
+      "https_slice_phish_recall": 0.9958
+    },
+    {
+      "model": "DecisionTree_Pruned",
+      "accuracy": 0.9939,
+      "roc_auc": 0.99684,
+      "phish_precision": 0.9948,
+      "phish_recall": 0.9922,
+      "phish_f1": 0.9935,
+      "brier": 0.0057,
+      "train_accuracy": 0.994,
+      "https_slice_acc": 0.9949,
+      "https_slice_phish_recall": 0.9938
+    }
+  ],
+  "safety_gates": [
+    {
+      "name": "Domain-Group Generalization Gap (Train vs Test Acc)",
+      "passed": true,
+      "detail": "train=1.0000, test=0.9991, gap=+0.0009 (limit=0.0500)"
+    },
+    {
+      "name": "Finite Threat Probabilities on 47k Holdout",
+      "passed": true,
+      "detail": "checked 51327 predictions, finite=True"
+    },
+    {
+      "name": "HTTPS-Spoofed Phishing Recall Gate (>= 94% on IsHTTPS=1 Slice)",
+      "passed": true,
+      "detail": "https_phish_recall=0.9995, https_acc=0.9997"
+    },
+    {
+      "name": "Probability Calibration Gate (Brier <= 0.03)",
+      "passed": true,
+      "detail": "brier=0.00079"
+    }
+  ]
+}

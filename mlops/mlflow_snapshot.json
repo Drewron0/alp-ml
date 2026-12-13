@@ -1,0 +1,1208 @@
+{
+  "tracking_uri": "sqlite:///C:/Users/ASUS/Documents/College/Sem_5/ML/ALP/Project/mlops/mlflow.db",
+  "experiments": [
+    {
+      "experiment_id": "3",
+      "name": "sdg9_16_phishing_detection",
+      "run_count": 10,
+      "runs": [
+        {
+          "run_id": "d2e9ff1b0ac74b04ae1893bc7119def3",
+          "run_name": "CHAMPION_LightGBM",
+          "status": "FINISHED",
+          "metrics": {
+            "accuracy": 0.9991,
+            "roc_auc": 1.0,
+            "phish_precision": 0.9997,
+            "phish_recall": 0.9983,
+            "phish_f1": 0.999,
+            "brier": 0.0008,
+            "train_accuracy": 1.0,
+            "https_slice_acc": 0.9997,
+            "https_slice_phish_recall": 0.9995
+          },
+          "params": {
+            "champion": "LightGBM",
+            "split": "GroupShuffleSplit_RootDomain",
+            "n_features": "48"
+          },
+          "tags": {
+            "stage": "champion",
+            "sdg": "SDG9_SDG16"
+          }
+        },
+        {
+          "run_id": "d252bd9cb9614efeb392afc9d90a0982",
+          "run_name": "URL_ONLY_FALLBACK_LightGBM",
+          "status": "FINISHED",
+          "metrics": {
+            "accuracy": 0.8737,
+            "roc_auc": 0.9181,
+            "phish_precision": 0.96,
+            "phish_recall": 0.7615,
+            "phish_f1": 0.8493,
+            "brier": 0.0957
+          },
+          "params": {
+            "feature_set": "debiased_url_only",
+            "n_features": "16"
+          },
+          "tags": {
+            "sdg": "SDG9_SDG16",
+            "role": "fallback"
+          }
+        },
+        {
+          "run_id": "5dedf63268844d58ad6a73e6d70985b8",
+          "run_name": "DOM_MLP_NeuralNet",
+          "status": "FINISHED",
+          "metrics": {
+            "accuracy": 0.9982,
+            "roc_auc": 1.0,
+            "phish_precision": 0.9984,
+            "phish_recall": 0.9977,
+            "phish_f1": 0.9981,
+            "brier": 0.0015,
+            "train_accuracy": 0.9993,
+            "https_slice_acc": 0.9987,
+            "https_slice_phish_recall": 0.9989
+          },
+          "params": {
+            "feature_set": "zero_artifact_url_dom",
+            "family": "ann",
+            "hidden": "(64,32)"
+          },
+          "tags": {
+            "sdg": "SDG9_SDG16"
+          }
+        },
+        {
+          "run_id": "8dd935c18ca943de84c9a284c7a4d553",
+          "run_name": "DOM_CatBoost",
+          "status": "FINISHED",
+          "metrics": {
+            "accuracy": 0.9988,
+            "roc_auc": 1.0,
+            "phish_precision": 0.9996,
+            "phish_recall": 0.9978,
+            "phish_f1": 0.9987,
+            "brier": 0.001,
+            "train_accuracy": 0.999,
+            "https_slice_acc": 0.9995,
+            "https_slice_phish_recall": 0.9991
+          },
+          "params": {
+            "feature_set": "zero_artifact_url_dom",
+            "family": "catboost",
+            "iterations": "300",
+            "depth": "6"
+          },
+          "tags": {
+            "sdg": "SDG9_SDG16"
+          }
+        },
+        {
+          "run_id": "15ac5e49771a4580adee69cd80251e29",
+          "run_name": "DOM_LightGBM",
+          "status": "FINISHED",
+          "metrics": {
+            "accuracy": 0.9991,
+            "roc_auc": 1.0,
+            "phish_precision": 0.9997,
+            "phish_recall": 0.9983,
+            "phish_f1": 0.999,
+            "brier": 0.0008,
+            "train_accuracy": 1.0,
+            "https_slice_acc": 0.9997,
+            "https_slice_phish_recall": 0.9995
+          },
+          "params": {
+            "feature_set": "zero_artifact_url_dom",
+            "family": "lightgbm",
+            "n_estimators": "240",
+            "num_leaves": "31"
+          },
+          "tags": {
+            "sdg": "SDG9_SDG16"
+          }
+        },
+        {
+          "run_id": "11bb7d6fceb842f0b6ceeb734ce00c1b",
+          "run_name": "DOM_XGBoost",
+          "status": "FINISHED",
+          "metrics": {
+            "accuracy": 0.9989,
+            "roc_auc": 1.0,
+            "phish_precision": 0.9995,
+            "phish_recall": 0.9981,
+            "phish_f1": 0.9988,
+            "brier": 0.0009,
+            "train_accuracy": 0.9998,
+            "https_slice_acc": 0.9995,
+            "https_slice_phish_recall": 0.9994
+          },
+          "params": {
+            "feature_set": "zero_artifact_url_dom",
+            "family": "xgboost",
+            "n_estimators": "220",
+            "max_depth": "6"
+          },
+          "tags": {
+            "sdg": "SDG9_SDG16"
+          }
+        },
+        {
+          "run_id": "b1140dd393ad4d43bddf0b19e9089f1b",
+          "run_name": "DOM_RandomForest",
+          "status": "FINISHED",
+          "metrics": {
+            "accuracy": 0.9977,
+            "roc_auc": 1.0,
+            "phish_precision": 0.999,
+            "phish_recall": 0.996,
+            "phish_f1": 0.9975,
+            "brier": 0.0029,
+            "train_accuracy": 0.9988,
+            "https_slice_acc": 0.9985,
+            "https_slice_phish_recall": 0.9971
+          },
+          "params": {
+            "feature_set": "zero_artifact_url_dom",
+            "family": "random_forest",
+            "n_estimators": "120"
+          },
+          "tags": {
+            "sdg": "SDG9_SDG16"
+          }
+        },
+        {
+          "run_id": "cb7085b2b34b49c884a5dda840437174",
+          "run_name": "DOM_SVC_RBF_15k",
+          "status": "FINISHED",
+          "metrics": {
+            "accuracy": 0.9943,
+            "roc_auc": 0.9997,
+            "phish_precision": 0.9953,
+            "phish_recall": 0.9926,
+            "phish_f1": 0.9939,
+            "brier": 0.005,
+            "train_accuracy": 0.9972,
+            "https_slice_acc": 0.9958,
+            "https_slice_phish_recall": 0.9958
+          },
+          "params": {
+            "feature_set": "zero_artifact_url_dom",
+            "family": "svm",
+            "train_subset": "15000"
+          },
+          "tags": {
+            "sdg": "SDG9_SDG16"
+          }
+        },
+        {
+          "run_id": "3544adc8e0354057aca564f4618599cf",
+          "run_name": "DOM_DecisionTree_Pruned",
+          "status": "FINISHED",
+          "metrics": {
+            "accuracy": 0.9939,
+            "roc_auc": 0.9968,
+            "phish_precision": 0.9948,
+            "phish_recall": 0.9922,
+            "phish_f1": 0.9935,
+            "brier": 0.0057,
+            "train_accuracy": 0.994,
+            "https_slice_acc": 0.9949,
+            "https_slice_phish_recall": 0.9938
+          },
+          "params": {
+            "feature_set": "zero_artifact_url_dom",
+            "family": "decision_tree",
+            "max_depth": "12"
+          },
+          "tags": {
+            "sdg": "SDG9_SDG16"
+          }
+        },
+        {
+          "run_id": "ab9c7ae0e6794e7c9a82a715bcc1a32d",
+          "run_name": "DOM_LogisticRegression",
+          "status": "FINISHED",
+          "metrics": {
+            "accuracy": 0.9971,
+            "roc_auc": 0.9999,
+            "phish_precision": 0.9971,
+            "phish_recall": 0.9967,
+            "phish_f1": 0.9969,
+            "brier": 0.0024,
+            "train_accuracy": 0.9968,
+            "https_slice_acc": 0.9979,
+            "https_slice_phish_recall": 0.9989
+          },
+          "params": {
+            "feature_set": "zero_artifact_url_dom",
+            "family": "logistic"
+          },
+          "tags": {
+            "sdg": "SDG9_SDG16"
+          }
+        }
+      ]
+    },
+    {
+      "experiment_id": "2",
+      "name": "sdg4_student_performance",
+      "run_count": 20,
+      "runs": [
+        {
+          "run_id": "969f5e5fc5bc45e0b3d051ce79d038a2",
+          "run_name": "CHAMPION_CLF_LogisticRegression",
+          "status": "FINISHED",
+          "metrics": {
+            "test_auc": 0.9979,
+            "tuned_recall": 0.9863
+          },
+          "params": {
+            "clf_champion": "LogisticRegression",
+            "at_risk_thresh": "0.6"
+          },
+          "tags": {
+            "stage": "champion_clf",
+            "sdg": "SDG4"
+          }
+        },
+        {
+          "run_id": "505dd0262ee64e6baaf75464871c5f75",
+          "run_name": "CHAMPION_LinearRegression_plus_LogisticRegression",
+          "status": "FINISHED",
+          "metrics": {
+            "reg_test_r2": 0.6898,
+            "reg_test_mae": 0.531,
+            "clf_test_auc": 0.9979,
+            "clf_tuned_recall": 0.9863,
+            "clf_tuned_f2": 0.9802
+          },
+          "params": {
+            "reg_champion": "LinearRegression",
+            "clf_champion": "LogisticRegression",
+            "at_risk_thresh": "0.6"
+          },
+          "tags": {
+            "stage": "champion",
+            "sdg": "SDG4"
+          }
+        },
+        {
+          "run_id": "0cfc760c008c4a89b08ad0842bc8a7d7",
+          "run_name": "CLF_MLP_NeuralNet",
+          "status": "FINISHED",
+          "metrics": {
+            "cv_auc": 0.9963,
+            "cv_f1": 0.9509,
+            "cv_recall": 0.9415,
+            "test_auc": 0.9978,
+            "test_acc": 0.9834,
+            "test_precision": 0.959,
+            "test_recall": 0.9656,
+            "test_f1": 0.9623
+          },
+          "params": {
+            "task": "at_risk_classification",
+            "family": "ann"
+          },
+          "tags": {
+            "sdg": "SDG4_SDG10"
+          }
+        },
+        {
+          "run_id": "dcd285ffee094570967096fced83cf90",
+          "run_name": "CLF_CatBoost",
+          "status": "FINISHED",
+          "metrics": {
+            "cv_auc": 0.9931,
+            "cv_f1": 0.9006,
+            "cv_recall": 0.9776,
+            "test_auc": 0.9929,
+            "test_acc": 0.9455,
+            "test_precision": 0.8192,
+            "test_recall": 0.9656,
+            "test_f1": 0.8864
+          },
+          "params": {
+            "task": "at_risk_classification",
+            "family": "catboost"
+          },
+          "tags": {
+            "sdg": "SDG4_SDG10"
+          }
+        },
+        {
+          "run_id": "40092676c5434572812960fc3987d163",
+          "run_name": "CLF_LightGBM",
+          "status": "FINISHED",
+          "metrics": {
+            "cv_auc": 0.9889,
+            "cv_f1": 0.8927,
+            "cv_recall": 0.9544,
+            "test_auc": 0.9861,
+            "test_acc": 0.9327,
+            "test_precision": 0.7971,
+            "test_recall": 0.9313,
+            "test_f1": 0.859
+          },
+          "params": {
+            "task": "at_risk_classification",
+            "family": "lightgbm"
+          },
+          "tags": {
+            "sdg": "SDG4_SDG10"
+          }
+        },
+        {
+          "run_id": "2c82beb3f3504a89b1df7699f2e4806e",
+          "run_name": "CLF_XGBoost",
+          "status": "FINISHED",
+          "metrics": {
+            "cv_auc": 0.9889,
+            "cv_f1": 0.8912,
+            "cv_recall": 0.9526,
+            "test_auc": 0.986,
+            "test_acc": 0.9334,
+            "test_precision": 0.8012,
+            "test_recall": 0.9278,
+            "test_f1": 0.8599
+          },
+          "params": {
+            "task": "at_risk_classification",
+            "family": "xgboost"
+          },
+          "tags": {
+            "sdg": "SDG4_SDG10"
+          }
+        },
+        {
+          "run_id": "8a7f500843c549a7934f811da40bc797",
+          "run_name": "CLF_RandomForest",
+          "status": "FINISHED",
+          "metrics": {
+            "cv_auc": 0.9793,
+            "cv_f1": 0.8388,
+            "cv_recall": 0.913,
+            "test_auc": 0.9739,
+            "test_acc": 0.9107,
+            "test_precision": 0.7437,
+            "test_recall": 0.9072,
+            "test_f1": 0.8173
+          },
+          "params": {
+            "task": "at_risk_classification",
+            "family": "random_forest"
+          },
+          "tags": {
+            "sdg": "SDG4_SDG10"
+          }
+        },
+        {
+          "run_id": "f81ca64fd50e4e2aa90eb70048b2272d",
+          "run_name": "CLF_SVC_RBF",
+          "status": "FINISHED",
+          "metrics": {
+            "cv_auc": 0.9946,
+            "cv_f1": 0.9314,
+            "cv_recall": 0.9604,
+            "test_auc": 0.995,
+            "test_acc": 0.972,
+            "test_precision": 0.9379,
+            "test_recall": 0.9347,
+            "test_f1": 0.9363
+          },
+          "params": {
+            "task": "at_risk_classification",
+            "family": "svm",
+            "kernel": "rbf"
+          },
+          "tags": {
+            "sdg": "SDG4_SDG10"
+          }
+        },
+        {
+          "run_id": "3f4e93d103524887bb458fba0eab5cae",
+          "run_name": "CLF_DecisionTree_Pruned",
+          "status": "FINISHED",
+          "metrics": {
+            "cv_auc": 0.9279,
+            "cv_f1": 0.74,
+            "cv_recall": 0.8785,
+            "test_auc": 0.9269,
+            "test_acc": 0.8828,
+            "test_precision": 0.6848,
+            "test_recall": 0.866,
+            "test_f1": 0.7648
+          },
+          "params": {
+            "task": "at_risk_classification",
+            "family": "decision_tree",
+            "ccp_alpha": "0.001"
+          },
+          "tags": {
+            "sdg": "SDG4_SDG10"
+          }
+        },
+        {
+          "run_id": "6e71406ad74342e1b53a04f3a7ff31c6",
+          "run_name": "CLF_LogisticRegression",
+          "status": "FINISHED",
+          "metrics": {
+            "cv_auc": 0.9971,
+            "cv_f1": 0.9496,
+            "cv_recall": 0.9957,
+            "test_auc": 0.9979,
+            "test_acc": 0.9766,
+            "test_precision": 0.9114,
+            "test_recall": 0.9897,
+            "test_f1": 0.9489
+          },
+          "params": {
+            "task": "at_risk_classification",
+            "family": "logistic"
+          },
+          "tags": {
+            "sdg": "SDG4_SDG10"
+          }
+        },
+        {
+          "run_id": "c9dd44733e144bd895945724f4d5c860",
+          "run_name": "REG_MLP_NeuralNet",
+          "status": "FINISHED",
+          "metrics": {
+            "cv_r2": 0.6453,
+            "cv_mae": 1.087,
+            "cv_rmse": 2.284,
+            "train_r2": 0.7698,
+            "test_r2": 0.6262,
+            "test_mae": 1.069,
+            "test_rmse": 2.488
+          },
+          "params": {
+            "task": "regression",
+            "family": "ann",
+            "hidden": "(64,32)"
+          },
+          "tags": {
+            "sdg": "SDG4_SDG10"
+          }
+        },
+        {
+          "run_id": "93edf5e3cfc644e38a4301ebb967ced4",
+          "run_name": "REG_CatBoost",
+          "status": "FINISHED",
+          "metrics": {
+            "cv_r2": 0.7249,
+            "cv_mae": 0.61,
+            "cv_rmse": 2.009,
+            "train_r2": 0.7787,
+            "test_r2": 0.6794,
+            "test_mae": 0.653,
+            "test_rmse": 2.304
+          },
+          "params": {
+            "task": "regression",
+            "family": "catboost",
+            "iterations": "350",
+            "depth": "4"
+          },
+          "tags": {
+            "sdg": "SDG4_SDG10"
+          }
+        },
+        {
+          "run_id": "8031343559e3477ea6fb386ddd17bd01",
+          "run_name": "REG_LightGBM",
+          "status": "FINISHED",
+          "metrics": {
+            "cv_r2": 0.7102,
+            "cv_mae": 0.73,
+            "cv_rmse": 2.063,
+            "train_r2": 0.7913,
+            "test_r2": 0.6701,
+            "test_mae": 0.756,
+            "test_rmse": 2.337
+          },
+          "params": {
+            "task": "regression",
+            "family": "lightgbm",
+            "n_estimators": "220",
+            "num_leaves": "15"
+          },
+          "tags": {
+            "sdg": "SDG4_SDG10"
+          }
+        },
+        {
+          "run_id": "31bbaa93766c40cd82328ac6cbe95726",
+          "run_name": "REG_XGBoost",
+          "status": "FINISHED",
+          "metrics": {
+            "cv_r2": 0.7098,
+            "cv_mae": 0.704,
+            "cv_rmse": 2.063,
+            "train_r2": 0.8316,
+            "test_r2": 0.6746,
+            "test_mae": 0.731,
+            "test_rmse": 2.321
+          },
+          "params": {
+            "task": "regression",
+            "family": "xgboost",
+            "n_estimators": "240",
+            "max_depth": "4"
+          },
+          "tags": {
+            "sdg": "SDG4_SDG10"
+          }
+        },
+        {
+          "run_id": "fccb4a158eef4f8f97930e7408f1a8a7",
+          "run_name": "REG_RandomForest",
+          "status": "FINISHED",
+          "metrics": {
+            "cv_r2": 0.6822,
+            "cv_mae": 0.919,
+            "cv_rmse": 2.161,
+            "train_r2": 0.8271,
+            "test_r2": 0.6418,
+            "test_mae": 0.953,
+            "test_rmse": 2.436
+          },
+          "params": {
+            "task": "regression",
+            "family": "random_forest",
+            "n_estimators": "220",
+            "max_depth": "12"
+          },
+          "tags": {
+            "sdg": "SDG4_SDG10"
+          }
+        },
+        {
+          "run_id": "2bbb1785de1d4acfb5ab01c438703f61",
+          "run_name": "REG_SVR_RBF",
+          "status": "FINISHED",
+          "metrics": {
+            "cv_r2": 0.7263,
+            "cv_mae": 0.54,
+            "cv_rmse": 2.004,
+            "train_r2": 0.7575,
+            "test_r2": 0.6769,
+            "test_mae": 0.587,
+            "test_rmse": 2.313
+          },
+          "params": {
+            "task": "regression",
+            "family": "svm",
+            "kernel": "rbf",
+            "C": "5.0"
+          },
+          "tags": {
+            "sdg": "SDG4_SDG10"
+          }
+        },
+        {
+          "run_id": "326bd542a76b4e4085948fe25c4757fe",
+          "run_name": "REG_Ridge",
+          "status": "FINISHED",
+          "metrics": {
+            "cv_r2": 0.7356,
+            "cv_mae": 0.488,
+            "cv_rmse": 1.969,
+            "train_r2": 0.7381,
+            "test_r2": 0.6898,
+            "test_mae": 0.533,
+            "test_rmse": 2.266
+          },
+          "params": {
+            "task": "regression",
+            "family": "ridge",
+            "alpha": "5.0"
+          },
+          "tags": {
+            "sdg": "SDG4_SDG10"
+          }
+        },
+        {
+          "run_id": "2d8813a3f6334d60b029347cd70adcf7",
+          "run_name": "REG_LinearRegression",
+          "status": "FINISHED",
+          "metrics": {
+            "cv_r2": 0.7356,
+            "cv_mae": 0.486,
+            "cv_rmse": 1.969,
+            "train_r2": 0.7381,
+            "test_r2": 0.6898,
+            "test_mae": 0.531,
+            "test_rmse": 2.266
+          },
+          "params": {
+            "task": "regression",
+            "family": "linear"
+          },
+          "tags": {
+            "sdg": "SDG4_SDG10"
+          }
+        },
+        {
+          "run_id": "340b35cda4fa4130a7ecc9bb25b37273",
+          "run_name": "CHAMPION_CLF_LogisticRegression",
+          "status": "FINISHED",
+          "metrics": {
+            "test_auc": 0.9979,
+            "tuned_recall": 0.9863
+          },
+          "params": {
+            "clf_champion": "LogisticRegression",
+            "at_risk_thresh": "0.6"
+          },
+          "tags": {
+            "stage": "champion_clf",
+            "sdg": "SDG4"
+          }
+        },
+        {
+          "run_id": "05db68e7d32f4c73b7ea265fc0bbb6e5",
+          "run_name": "CHAMPION_LinearRegression_plus_LogisticRegression",
+          "status": "FINISHED",
+          "metrics": {
+            "reg_test_r2": 0.6898,
+            "reg_test_mae": 0.531,
+            "clf_test_auc": 0.9979,
+            "clf_tuned_recall": 0.9863,
+            "clf_tuned_f2": 0.9802
+          },
+          "params": {
+            "reg_champion": "LinearRegression",
+            "clf_champion": "LogisticRegression",
+            "at_risk_thresh": "0.6"
+          },
+          "tags": {
+            "stage": "champion",
+            "sdg": "SDG4"
+          }
+        }
+      ]
+    },
+    {
+      "experiment_id": "1",
+      "name": "sdg3_health_insurance_cost",
+      "run_count": 20,
+      "runs": [
+        {
+          "run_id": "f426afefecee4464b6b7597ab0a1c100",
+          "run_name": "CHAMPION_OLS_LinearRegression",
+          "status": "FINISHED",
+          "metrics": {
+            "test_r2": 0.883,
+            "test_mae": 2382.06,
+            "test_rmse": 4545.13,
+            "p10_p90_coverage": 0.7799,
+            "cluster_silhouette": 0.3345
+          },
+          "params": {
+            "champion": "OLS_LinearRegression",
+            "n_train": "1069",
+            "n_test": "268"
+          },
+          "tags": {
+            "stage": "champion",
+            "sdg": "SDG3"
+          }
+        },
+        {
+          "run_id": "ee99cda34c2f42ff9cbaf810ecf57858",
+          "run_name": "MLP_NeuralNet",
+          "status": "FINISHED",
+          "metrics": {
+            "cv_r2": 0.8371,
+            "cv_mae": 2791.06,
+            "cv_rmse": 4659.31,
+            "train_r2": 0.8588,
+            "test_r2": 0.8806,
+            "test_mae": 2533.98,
+            "test_rmse": 4591.72
+          },
+          "params": {
+            "family": "ann",
+            "hidden": "(64,32)",
+            "alpha": "1.0"
+          },
+          "tags": {
+            "domain": "health_insurance",
+            "sdg": "SDG3_SDG1"
+          }
+        },
+        {
+          "run_id": "0878f9b485984e7da045ab6cfcfbe480",
+          "run_name": "CatBoost",
+          "status": "FINISHED",
+          "metrics": {
+            "cv_r2": 0.8513,
+            "cv_mae": 2428.68,
+            "cv_rmse": 4448.3,
+            "train_r2": 0.8818,
+            "test_r2": 0.8834,
+            "test_mae": 2407.35,
+            "test_rmse": 4537.1
+          },
+          "params": {
+            "family": "catboost",
+            "iterations": "350",
+            "depth": "4",
+            "lr": "0.04"
+          },
+          "tags": {
+            "domain": "health_insurance",
+            "sdg": "SDG3_SDG1"
+          }
+        },
+        {
+          "run_id": "97e89a56ef994accbd5b9fed16599107",
+          "run_name": "LightGBM",
+          "status": "FINISHED",
+          "metrics": {
+            "cv_r2": 0.8453,
+            "cv_mae": 2497.33,
+            "cv_rmse": 4539.21,
+            "train_r2": 0.8951,
+            "test_r2": 0.8783,
+            "test_mae": 2436.38,
+            "test_rmse": 4635.53
+          },
+          "params": {
+            "family": "lightgbm",
+            "n_estimators": "240",
+            "max_depth": "4",
+            "num_leaves": "12"
+          },
+          "tags": {
+            "domain": "health_insurance",
+            "sdg": "SDG3_SDG1"
+          }
+        },
+        {
+          "run_id": "a65274186db64a41b31f5513b2312172",
+          "run_name": "XGBoost",
+          "status": "FINISHED",
+          "metrics": {
+            "cv_r2": 0.8484,
+            "cv_mae": 2470.11,
+            "cv_rmse": 4490.19,
+            "train_r2": 0.8948,
+            "test_r2": 0.8793,
+            "test_mae": 2463.58,
+            "test_rmse": 4616.96
+          },
+          "params": {
+            "family": "xgboost",
+            "n_estimators": "260",
+            "max_depth": "3",
+            "lr": "0.04"
+          },
+          "tags": {
+            "domain": "health_insurance",
+            "sdg": "SDG3_SDG1"
+          }
+        },
+        {
+          "run_id": "c5c6361a777e43968b5239088827f692",
+          "run_name": "RandomForest",
+          "status": "FINISHED",
+          "metrics": {
+            "cv_r2": 0.8455,
+            "cv_mae": 2517.58,
+            "cv_rmse": 4531.0,
+            "train_r2": 0.8945,
+            "test_r2": 0.8775,
+            "test_mae": 2511.47,
+            "test_rmse": 4650.56
+          },
+          "params": {
+            "family": "random_forest",
+            "n_estimators": "300",
+            "max_depth": "7",
+            "min_samples_leaf": "4"
+          },
+          "tags": {
+            "domain": "health_insurance",
+            "sdg": "SDG3_SDG1"
+          }
+        },
+        {
+          "run_id": "cff425531a3b44c89b114c4f59144095",
+          "run_name": "SVR_RBF_LogTarget",
+          "status": "FINISHED",
+          "metrics": {
+            "cv_r2": 0.8215,
+            "cv_mae": 2180.59,
+            "cv_rmse": 4901.21,
+            "train_r2": 0.8736,
+            "test_r2": 0.866,
+            "test_mae": 2058.55,
+            "test_rmse": 4864.75
+          },
+          "params": {
+            "family": "svm",
+            "kernel": "rbf",
+            "C": "15.0",
+            "log_target": "True"
+          },
+          "tags": {
+            "domain": "health_insurance",
+            "sdg": "SDG3_SDG1"
+          }
+        },
+        {
+          "run_id": "85c9b4a7b44b4c5687383fcc20aa4fa6",
+          "run_name": "Poly2_Ridge",
+          "status": "FINISHED",
+          "metrics": {
+            "cv_r2": 0.8514,
+            "cv_mae": 2431.08,
+            "cv_rmse": 4440.16,
+            "train_r2": 0.8688,
+            "test_r2": 0.882,
+            "test_mae": 2423.63,
+            "test_rmse": 4565.27
+          },
+          "params": {
+            "family": "polynomial_ridge",
+            "alpha": "10.0",
+            "degree": "2"
+          },
+          "tags": {
+            "domain": "health_insurance",
+            "sdg": "SDG3_SDG1"
+          }
+        },
+        {
+          "run_id": "5358d3e3b9f447ab905fc0ea1e54a956",
+          "run_name": "OLS_LinearRegression",
+          "status": "FINISHED",
+          "metrics": {
+            "cv_r2": 0.8566,
+            "cv_mae": 2345.17,
+            "cv_rmse": 4366.98,
+            "train_r2": 0.8655,
+            "test_r2": 0.883,
+            "test_mae": 2382.06,
+            "test_rmse": 4545.13
+          },
+          "params": {
+            "family": "linear",
+            "poly": "False"
+          },
+          "tags": {
+            "domain": "health_insurance",
+            "sdg": "SDG3_SDG1"
+          }
+        },
+        {
+          "run_id": "b77e42a9b6e142c0857b29505fdf1ec2",
+          "run_name": "CHAMPION_OLS_LinearRegression",
+          "status": "FINISHED",
+          "metrics": {
+            "test_r2": 0.883,
+            "test_mae": 2382.06,
+            "test_rmse": 4545.13,
+            "p10_p90_coverage": 0.7799,
+            "cluster_silhouette": 0.3345
+          },
+          "params": {
+            "champion": "OLS_LinearRegression",
+            "n_train": "1069",
+            "n_test": "268"
+          },
+          "tags": {
+            "stage": "champion",
+            "sdg": "SDG3"
+          }
+        },
+        {
+          "run_id": "262a93ca9c7c422a8dc48b1926aba4aa",
+          "run_name": "MLP_NeuralNet",
+          "status": "FINISHED",
+          "metrics": {
+            "cv_r2": 0.8371,
+            "cv_mae": 2791.06,
+            "cv_rmse": 4659.31,
+            "train_r2": 0.8588,
+            "test_r2": 0.8806,
+            "test_mae": 2533.98,
+            "test_rmse": 4591.72
+          },
+          "params": {
+            "family": "ann",
+            "hidden": "(64,32)",
+            "alpha": "1.0"
+          },
+          "tags": {
+            "domain": "health_insurance",
+            "sdg": "SDG3_SDG1"
+          }
+        },
+        {
+          "run_id": "f02954d60661478f94c4a336c8a6130d",
+          "run_name": "CatBoost",
+          "status": "FINISHED",
+          "metrics": {
+            "cv_r2": 0.8513,
+            "cv_mae": 2428.68,
+            "cv_rmse": 4448.3,
+            "train_r2": 0.8818,
+            "test_r2": 0.8834,
+            "test_mae": 2407.35,
+            "test_rmse": 4537.1
+          },
+          "params": {
+            "family": "catboost",
+            "iterations": "350",
+            "depth": "4",
+            "lr": "0.04"
+          },
+          "tags": {
+            "domain": "health_insurance",
+            "sdg": "SDG3_SDG1"
+          }
+        },
+        {
+          "run_id": "dc64c38d4d16406da3b249e0a6e7b509",
+          "run_name": "LightGBM",
+          "status": "FINISHED",
+          "metrics": {
+            "cv_r2": 0.8453,
+            "cv_mae": 2497.33,
+            "cv_rmse": 4539.21,
+            "train_r2": 0.8951,
+            "test_r2": 0.8783,
+            "test_mae": 2436.38,
+            "test_rmse": 4635.53
+          },
+          "params": {
+            "family": "lightgbm",
+            "n_estimators": "240",
+            "max_depth": "4",
+            "num_leaves": "12"
+          },
+          "tags": {
+            "domain": "health_insurance",
+            "sdg": "SDG3_SDG1"
+          }
+        },
+        {
+          "run_id": "b54631646ba24811aec21d5cdee4b2da",
+          "run_name": "XGBoost",
+          "status": "FINISHED",
+          "metrics": {
+            "cv_r2": 0.8484,
+            "cv_mae": 2470.11,
+            "cv_rmse": 4490.19,
+            "train_r2": 0.8948,
+            "test_r2": 0.8793,
+            "test_mae": 2463.58,
+            "test_rmse": 4616.96
+          },
+          "params": {
+            "family": "xgboost",
+            "n_estimators": "260",
+            "max_depth": "3",
+            "lr": "0.04"
+          },
+          "tags": {
+            "domain": "health_insurance",
+            "sdg": "SDG3_SDG1"
+          }
+        },
+        {
+          "run_id": "bbee6e41a0e14c56afa0f7a17584df4d",
+          "run_name": "RandomForest",
+          "status": "FINISHED",
+          "metrics": {
+            "cv_r2": 0.8455,
+            "cv_mae": 2517.58,
+            "cv_rmse": 4531.0,
+            "train_r2": 0.8945,
+            "test_r2": 0.8775,
+            "test_mae": 2511.47,
+            "test_rmse": 4650.56
+          },
+          "params": {
+            "family": "random_forest",
+            "n_estimators": "300",
+            "max_depth": "7",
+            "min_samples_leaf": "4"
+          },
+          "tags": {
+            "domain": "health_insurance",
+            "sdg": "SDG3_SDG1"
+          }
+        },
+        {
+          "run_id": "57d11b47ccc74c719c92c10a6c9d0337",
+          "run_name": "SVR_RBF_LogTarget",
+          "status": "FINISHED",
+          "metrics": {
+            "cv_r2": 0.8215,
+            "cv_mae": 2180.59,
+            "cv_rmse": 4901.21,
+            "train_r2": 0.8736,
+            "test_r2": 0.866,
+            "test_mae": 2058.55,
+            "test_rmse": 4864.75
+          },
+          "params": {
+            "family": "svm",
+            "kernel": "rbf",
+            "C": "15.0",
+            "log_target": "True"
+          },
+          "tags": {
+            "domain": "health_insurance",
+            "sdg": "SDG3_SDG1"
+          }
+        },
+        {
+          "run_id": "8b3c92e741cc48789fae8f895daf825a",
+          "run_name": "Poly2_Ridge",
+          "status": "FINISHED",
+          "metrics": {
+            "cv_r2": 0.8514,
+            "cv_mae": 2431.08,
+            "cv_rmse": 4440.16,
+            "train_r2": 0.8688,
+            "test_r2": 0.882,
+            "test_mae": 2423.63,
+            "test_rmse": 4565.27
+          },
+          "params": {
+            "family": "polynomial_ridge",
+            "alpha": "10.0",
+            "degree": "2"
+          },
+          "tags": {
+            "domain": "health_insurance",
+            "sdg": "SDG3_SDG1"
+          }
+        },
+        {
+          "run_id": "309d7938c78b43dbbdf4791fe14405a7",
+          "run_name": "OLS_LinearRegression",
+          "status": "FINISHED",
+          "metrics": {
+            "cv_r2": 0.8566,
+            "cv_mae": 2345.17,
+            "cv_rmse": 4366.98,
+            "train_r2": 0.8655,
+            "test_r2": 0.883,
+            "test_mae": 2382.06,
+            "test_rmse": 4545.13
+          },
+          "params": {
+            "family": "linear",
+            "poly": "False"
+          },
+          "tags": {
+            "domain": "health_insurance",
+            "sdg": "SDG3_SDG1"
+          }
+        },
+        {
+          "run_id": "23c03cff2b9b4e44a274adc9128bd08f",
+          "run_name": "CHAMPION_OLS_LinearRegression",
+          "status": "FAILED",
+          "metrics": {
+            "test_r2": 0.883,
+            "test_mae": 2382.06,
+            "test_rmse": 4545.13,
+            "p10_p90_coverage": 0.7799,
+            "cluster_silhouette": 0.3345
+          },
+          "params": {
+            "champion": "OLS_LinearRegression",
+            "n_train": "1069",
+            "n_test": "268"
+          },
+          "tags": {
+            "stage": "champion",
+            "sdg": "SDG3"
+          }
+        },
+        {
+          "run_id": "e0da708200e64ec1a37518df4232814f",
+          "run_name": "MLP_NeuralNet",
+          "status": "FINISHED",
+          "metrics": {
+            "cv_r2": 0.8371,
+            "cv_mae": 2791.06,
+            "cv_rmse": 4659.31,
+            "train_r2": 0.8588,
+            "test_r2": 0.8806,
+            "test_mae": 2533.98,
+            "test_rmse": 4591.72
+          },
+          "params": {
+            "family": "ann",
+            "hidden": "(64,32)",
+            "alpha": "1.0"
+          },
+          "tags": {
+            "domain": "health_insurance",
+            "sdg": "SDG3_SDG1"
+          }
+        }
+      ]
+    }
+  ],
+  "registered_models": [
+    {
+      "name": "EduEquityAtRiskChampion",
+      "versions": [
+        {
+          "version": 2,
+          "run_id": "969f5e5fc5bc45e0b3d051ce79d038a2",
+          "status": "READY",
+          "creation_timestamp": 1797198612731
+        }
+      ]
+    },
+    {
+      "name": "EduEquityRegressorChampion",
+      "versions": [
+        {
+          "version": 2,
+          "run_id": "505dd0262ee64e6baaf75464871c5f75",
+          "status": "READY",
+          "creation_timestamp": 1797198598251
+        }
+      ]
+    },
+    {
+      "name": "HealthCostGuardChampion",
+      "versions": [
+        {
+          "version": 2,
+          "run_id": "f426afefecee4464b6b7597ab0a1c100",
+          "status": "READY",
+          "creation_timestamp": 1797198490031
+        }
+      ]
+    },
+    {
+      "name": "PhishGuardChampion",
+      "versions": [
+        {
+          "version": 1,
+          "run_id": "d2e9ff1b0ac74b04ae1893bc7119def3",
+          "status": "READY",
+          "creation_timestamp": 1797198329642
+        }
+      ]
+    }
+  ]
+}

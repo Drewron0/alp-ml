@@ -1,0 +1,219 @@
+{
+  "domain": "insurance",
+  "title": "HealthCost Guard (SDG 3 & SDG 1)",
+  "champion_model": "OLS_LinearRegression",
+  "dataset": {
+    "raw_rows": 1338,
+    "deduplicated_rows": 1337,
+    "train_rows": 1069,
+    "test_rows": 268
+  },
+  "metrics": {
+    "model": "OLS_LinearRegression",
+    "cv_r2": 0.8566,
+    "cv_mae": 2345.17,
+    "cv_rmse": 4366.98,
+    "train_r2": 0.8655,
+    "test_r2": 0.883,
+    "test_mae": 2382.06,
+    "test_rmse": 4545.13
+  },
+  "interval_coverage_80pct": 0.7799,
+  "clustering": {
+    "k": 4,
+    "silhouette": 0.3345,
+    "davies_bouldin": 1.0558,
+    "dbscan_outliers": 25,
+    "cluster_names": {
+      "0": "Mature Preventive Cohort (Non-Smoker)",
+      "1": "Young Low-Risk Cohort (Non-Smoker)",
+      "2": "Critical NCD Synergy (Smoker + Elevated BMI)",
+      "3": "Family Baseline Cohort (Non-Smoker w/ Dependents)"
+    },
+    "cluster_cols": [
+      "age",
+      "bmi",
+      "children",
+      "is_smoker",
+      "smoker_x_bmi"
+    ]
+  },
+  "feature_weights": [
+    {
+      "feature": "smoker",
+      "weight_pct": 75.13
+    },
+    {
+      "feature": "bmi",
+      "weight_pct": 13.56
+    },
+    {
+      "feature": "age",
+      "weight_pct": 10.65
+    },
+    {
+      "feature": "children",
+      "weight_pct": 0.58
+    },
+    {
+      "feature": "region",
+      "weight_pct": 0.07
+    },
+    {
+      "feature": "sex",
+      "weight_pct": 0.0
+    }
+  ],
+  "leaderboard": [
+    {
+      "model": "OLS_LinearRegression",
+      "cv_r2": 0.8566,
+      "cv_mae": 2345.17,
+      "cv_rmse": 4366.98,
+      "train_r2": 0.8655,
+      "test_r2": 0.883,
+      "test_mae": 2382.06,
+      "test_rmse": 4545.13
+    },
+    {
+      "model": "Poly2_Ridge",
+      "cv_r2": 0.8514,
+      "cv_mae": 2431.08,
+      "cv_rmse": 4440.16,
+      "train_r2": 0.8688,
+      "test_r2": 0.882,
+      "test_mae": 2423.63,
+      "test_rmse": 4565.27
+    },
+    {
+      "model": "CatBoost",
+      "cv_r2": 0.8513,
+      "cv_mae": 2428.68,
+      "cv_rmse": 4448.3,
+      "train_r2": 0.8818,
+      "test_r2": 0.8834,
+      "test_mae": 2407.35,
+      "test_rmse": 4537.1
+    },
+    {
+      "model": "XGBoost",
+      "cv_r2": 0.8484,
+      "cv_mae": 2470.11,
+      "cv_rmse": 4490.19,
+      "train_r2": 0.8948,
+      "test_r2": 0.8793,
+      "test_mae": 2463.58,
+      "test_rmse": 4616.96
+    },
+    {
+      "model": "RandomForest",
+      "cv_r2": 0.8455,
+      "cv_mae": 2517.58,
+      "cv_rmse": 4531.0,
+      "train_r2": 0.8945,
+      "test_r2": 0.8775,
+      "test_mae": 2511.47,
+      "test_rmse": 4650.56
+    },
+    {
+      "model": "LightGBM",
+      "cv_r2": 0.8453,
+      "cv_mae": 2497.33,
+      "cv_rmse": 4539.21,
+      "train_r2": 0.8951,
+      "test_r2": 0.8783,
+      "test_mae": 2436.38,
+      "test_rmse": 4635.53
+    },
+    {
+      "model": "MLP_NeuralNet",
+      "cv_r2": 0.8371,
+      "cv_mae": 2791.06,
+      "cv_rmse": 4659.31,
+      "train_r2": 0.8588,
+      "test_r2": 0.8806,
+      "test_mae": 2533.98,
+      "test_rmse": 4591.72
+    },
+    {
+      "model": "SVR_RBF_LogTarget",
+      "cv_r2": 0.8215,
+      "cv_mae": 2180.59,
+      "cv_rmse": 4901.21,
+      "train_r2": 0.8736,
+      "test_r2": 0.866,
+      "test_mae": 2058.55,
+      "test_rmse": 4864.75
+    }
+  ],
+  "safety_gates": [
+    {
+      "name": "Generalization Gap (Train vs Test R2)",
+      "passed": true,
+      "detail": "train=0.8655, test=0.8830, gap=-0.0175 (limit=0.0600)"
+    },
+    {
+      "name": "SDG-3 Domain Invariant (Smoker+Obese > Non-Smoker Normal)",
+      "passed": true,
+      "detail": "low=4210.2345, high=37186.6515, delta=+32976.4170"
+    },
+    {
+      "name": "Finite Predictions on Holdout",
+      "passed": true,
+      "detail": "checked 268 predictions, finite=True"
+    },
+    {
+      "name": "Quantile Interval Calibration (P10-P90 Target ~80%)",
+      "passed": true,
+      "detail": "empirical_coverage=78.0%"
+    }
+  ],
+  "fairness_audit": {
+    "sex": [
+      {
+        "group": "female",
+        "count": 132,
+        "mae": 2280.0,
+        "rmse": 4297.352,
+        "mean_bias": 346.931
+      },
+      {
+        "group": "male",
+        "count": 136,
+        "mae": 2481.121,
+        "rmse": 4773.328,
+        "mean_bias": -280.64
+      }
+    ],
+    "region": [
+      {
+        "group": "northeast",
+        "count": 65,
+        "mae": 2412.001,
+        "rmse": 3855.983,
+        "mean_bias": 703.361
+      },
+      {
+        "group": "northwest",
+        "count": 65,
+        "mae": 3441.189,
+        "rmse": 6740.879,
+        "mean_bias": -1716.238
+      },
+      {
+        "group": "southeast",
+        "count": 79,
+        "mae": 2021.937,
+        "rmse": 3431.53,
+        "mean_bias": 771.884
+      },
+      {
+        "group": "southwest",
+        "count": 59,
+        "mae": 1664.441,
+        "rmse": 3410.125,
+        "mean_bias": 211.626
+      }
+    ]
+  }
+}
