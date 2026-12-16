@@ -1,122 +1,160 @@
 from __future__ import annotations
 
+from contextlib import asynccontextmanager
 import json
-import os
+import logging
 import sys
 import time
-from pathlib import Path
 from typing import Any
-
-os.environ.setdefault("LOKY_MAX_CPU_COUNT", "4")
 
 import joblib
 import numpy as np
 import pandas as pd
-from fastapi import FastAPI, HTTPException
-from fastapi.responses import FileResponse, HTMLResponse
+from fastapi import FastAPI, HTTPException, Request, Response
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
-
-REPO_ROOT = Path(__file__).resolve().parents[2]
-if str(REPO_ROOT) not in sys.path:
-    sys.path.insert(0, str(REPO_ROOT))
 
 from src.api.schemas import InsuranceRequest, PhishingRequest, StudentRequest
 from src.api.telemetry import telemetry
+from src.common.logging_config import configure_logging
 from src.common.mlflow_utils import get_mlops_summary
-from src.features.insurance_features import (
-    INSURANCE_RAW_COLUMNS,
-    InsuranceFeatureEngineer,
-    bmi_category,
-    compute_insurance_counterfactuals,
-)
+from src.config import MAX_JSON_BODY_BYTES, PATHS, get_cors_origins
 from src.features.phishing_extractor import (
     PROD_URL_DOM_FEATURES,
     URL_DEALIASED_FEATURES,
     extract_live_url_and_dom,
 )
-from src.features.student_features import (
-    STUDENT_RAW_FEATURES,
-    compute_student_interventions,
-)
+from src.features.student_features import STUDENT_RAW_FEATURES, compute_student_interventions
+from src.models.predictor import HealthCostService, ModelNotReadyError
+from src.validation.insurance_validator import DataValidationError
+
+configure_logging()
+logger = logging.getLogger(__name__)
+
+if str(PATHS.repo_root) not in sys.path:
+    sys.path.insert(0, str(PATHS.repo_root))
 
 
-MODELS_DIR = REPO_ROOT / "models"
-DATA_REAL_DIR = REPO_ROOT / "data" / "real_verification"
-WEB_DIR = REPO_ROOT / "src" / "web"
+class StrictJSONResponse(JSONResponse):
+    """Enforce RFC 8259 strict JSON rejecting NaN and Infinity tokens."""
 
-app = FastAPI(
-    title="ImpactML Studio — SDG 3, 4, 9 & 16 Inference Platform",
-    version="1.0.0",
-    description="Production FastAPI + MLflow backend serving HealthCost Guard, EduEquity Advisor, and PhishGuard Sentinel.",
-)
-
-if WEB_DIR.exists():
-    app.mount("/static", StaticFiles(directory=str(WEB_DIR)), name="static")
+    def render(self, content: Any) -> bytes:
+        return json.dumps(
+            content,
+            ensure_ascii=False,
+            allow_nan=False,
+            separators=(",", ":"),
+        ).encode("utf-8")
 
 
-class ModelRegistryCache:
-    def __init__(self):
+class LegacyDomainCache:
+    """Lazy loader preserving optional multi-domain endpoints without blocking HealthCost startup."""
+
+    def __init__(self) -> None:
         self._loaded = False
-        self.ins_reg = None
-        self.ins_q10 = None
-        self.ins_q90 = None
-        self.ins_cluster = None
-        self.ins_card: dict[str, Any] = {}
-
-        self.stu_reg = None
-        self.stu_clf = None
-        self.stu_persona = None
+        self.stu_reg: Any = None
+        self.stu_clf: Any = None
+        self.stu_persona: Any = None
         self.stu_card: dict[str, Any] = {}
-
-        self.phi_dom = None
-        self.phi_url = None
-        self.phi_iso = None
+        self.phi_dom: Any = None
+        self.phi_url: Any = None
+        self.phi_iso: Any = None
         self.phi_tld: dict[str, Any] = {"default_prior": 0.55, "priors": {}}
         self.phi_card: dict[str, Any] = {}
 
     def ensure_loaded(self) -> None:
         if self._loaded:
             return
-        self.ins_reg = joblib.load(MODELS_DIR / "insurance" / "champion_regressor.joblib")
-        self.ins_q10 = joblib.load(MODELS_DIR / "insurance" / "quantile_p10.joblib")
-        self.ins_q90 = joblib.load(MODELS_DIR / "insurance" / "quantile_p90.joblib")
-        self.ins_cluster = joblib.load(MODELS_DIR / "insurance" / "phenotype_clusterer.joblib")
-        self.ins_card = json.loads((MODELS_DIR / "insurance" / "model_card.json").read_text(encoding="utf-8"))
-
-        self.stu_reg = joblib.load(MODELS_DIR / "student" / "champion_regressor.joblib")
-        self.stu_clf = joblib.load(MODELS_DIR / "student" / "champion_classifier.joblib")
-        self.stu_persona = joblib.load(MODELS_DIR / "student" / "persona_bundle.joblib")
-        self.stu_card = json.loads((MODELS_DIR / "student" / "model_card.json").read_text(encoding="utf-8"))
-
-        self.phi_dom = joblib.load(MODELS_DIR / "phishing" / "champion_dom_classifier.joblib")
-        self.phi_url = joblib.load(MODELS_DIR / "phishing" / "url_fallback_classifier.joblib")
-        self.phi_iso = joblib.load(MODELS_DIR / "phishing" / "zeroday_isolation_forest.joblib")
-        self.phi_tld = json.loads((MODELS_DIR / "phishing" / "tld_priors.json").read_text(encoding="utf-8"))
-        self.phi_card = json.loads((MODELS_DIR / "phishing" / "model_card.json").read_text(encoding="utf-8"))
+        self.stu_reg = joblib.load(PATHS.models_root / "student" / "champion_regressor.joblib")
+        self.stu_clf = joblib.load(PATHS.models_root / "student" / "champion_classifier.joblib")
+        self.stu_persona = joblib.load(PATHS.models_root / "student" / "persona_bundle.joblib")
+        self.stu_card = json.loads((PATHS.models_root / "student" / "model_card.json").read_text(encoding="utf-8"))
+        self.phi_dom = joblib.load(PATHS.models_root / "phishing" / "champion_dom_classifier.joblib")
+        self.phi_url = joblib.load(PATHS.models_root / "phishing" / "url_fallback_classifier.joblib")
+        self.phi_iso = joblib.load(PATHS.models_root / "phishing" / "zeroday_isolation_forest.joblib")
+        self.phi_tld = json.loads((PATHS.models_root / "phishing" / "tld_priors.json").read_text(encoding="utf-8"))
+        self.phi_card = json.loads((PATHS.models_root / "phishing" / "model_card.json").read_text(encoding="utf-8"))
         self._loaded = True
 
 
-cache = ModelRegistryCache()
+health_service = HealthCostService()
+legacy_cache = LegacyDomainCache()
 
+
+@asynccontextmanager
+async def lifespan(_app: FastAPI):
+    try:
+        health_service.ensure_loaded()
+    except ModelNotReadyError as exc:
+        logger.warning("Startup model readiness warning: %s", exc)
+    yield
+
+
+app = FastAPI(
+    title="HealthCost Guard — MLOps Medical Cost Estimator",
+    version="2.0.0",
+    description="Modular FastAPI + MLflow local simulation service for HealthCost Guard (SDG 3 & SDG 1).",
+    default_response_class=StrictJSONResponse,
+    lifespan=lifespan,
+)
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=get_cors_origins(),
+    allow_methods=["GET", "POST"],
+    allow_headers=["Content-Type"],
+)
+
+
+@app.middleware("http")
+async def security_and_payload_guard(request: Request, call_next) -> Response:
+    content_len = request.headers.get("content-length")
+    if content_len is not None:
+        try:
+            if int(content_len) > MAX_JSON_BODY_BYTES:
+                return StrictJSONResponse(
+                    {"detail": f"Request body exceeds {MAX_JSON_BODY_BYTES} byte limit."},
+                    status_code=413,
+                )
+        except ValueError:
+            return StrictJSONResponse({"detail": "Invalid Content-Length header."}, status_code=400)
+    response = await call_next(request)
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    return response
+
+
+if PATHS.web_dir.exists():
+    app.mount("/static", StaticFiles(directory=str(PATHS.web_dir)), name="static")
+
+
+# Primary HealthCost Guard routes
 
 @app.get("/", response_class=HTMLResponse)
-def serve_home():
-    index_file = WEB_DIR / "index.html"
+def serve_home() -> Response:
+    index_file = PATHS.web_dir / "index.html"
     if not index_file.exists():
-        return HTMLResponse("<h1>ImpactML Studio API Ready</h1>")
+        return HTMLResponse("<h1>HealthCost Guard Local Simulation UI</h1>")
     return FileResponse(index_file)
 
 
 @app.get("/api/health")
 def health_check() -> dict[str, Any]:
-    cache.ensure_loaded()
+    try:
+        health_service.ensure_loaded()
+    except ModelNotReadyError as exc:
+        raise HTTPException(
+            status_code=503,
+            detail={"status": "unavailable", "reason": str(exc)},
+        ) from exc
+
+    gates = health_service.card.get("safety_gates", [])
     return {
         "status": "ok",
         "models_loaded": True,
+        "champion_model": health_service.card.get("champion_model"),
         "safety_gates": {
-            "insurance": all(g["passed"] for g in cache.ins_card.get("safety_gates", [])),
-            "student": all(g["passed"] for g in cache.stu_card.get("safety_gates", [])),
-            "phishing": all(g["passed"] for g in cache.phi_card.get("safety_gates", [])),
+            "insurance": all(bool(g.get("passed")) for g in gates),
         },
         "telemetry": telemetry.snapshot(),
     }
@@ -124,13 +162,15 @@ def health_check() -> dict[str, Any]:
 
 @app.get("/api/mlops/summary")
 def mlops_summary() -> dict[str, Any]:
-    cache.ensure_loaded()
+    try:
+        health_service.ensure_loaded()
+    except ModelNotReadyError as exc:
+        raise HTTPException(status_code=503, detail=str(exc)) from exc
+
     return {
         "mlflow": get_mlops_summary(),
         "model_cards": {
-            "insurance": cache.ins_card,
-            "student": cache.stu_card,
-            "phishing": cache.phi_card,
+            "insurance": health_service.card,
         },
         "telemetry": telemetry.snapshot(),
     }
@@ -138,98 +178,83 @@ def mlops_summary() -> dict[str, Any]:
 
 @app.get("/api/real-samples")
 def real_samples() -> dict[str, Any]:
-    cache.ensure_loaded()
-    out: dict[str, Any] = {}
-    hp = DATA_REAL_DIR / "health_real_profiles.csv"
-    sp = DATA_REAL_DIR / "student_real_mapped.csv"
-    pp = DATA_REAL_DIR / "phishing_real_live_urls.csv"
-    vs = DATA_REAL_DIR / "verification_summary.json"
-    out["health"] = pd.read_csv(hp).head(10).to_dict(orient="records") if hp.exists() else []
-    out["student"] = pd.read_csv(sp).head(12).to_dict(orient="records") if sp.exists() else []
-    if pp.exists():
-        pdf = pd.read_csv(pp)
-        cols = [c for c in ("url", "true_label", "source", "http_status", "page_title", "waf_phishing_flag") if c in pdf.columns]
-        # Return mix of legit and phishing
-        legit = pdf[pdf["true_label"] == 1][cols].head(6)
-        phish = pdf[pdf["true_label"] == 0][cols].head(6)
-        out["phishing"] = pd.concat([legit, phish], ignore_index=True).to_dict(orient="records")
-    else:
-        out["phishing"] = []
-    out["verification_summary"] = json.loads(vs.read_text(encoding="utf-8")) if vs.exists() else None
-    return out
+    try:
+        health_service.ensure_loaded()
+    except ModelNotReadyError as exc:
+        raise HTTPException(status_code=503, detail=str(exc)) from exc
+
+    hp = PATHS.health_real_profiles_csv
+    vp = PATHS.health_real_verified_csv
+    vs = PATHS.verification_summary_json
+
+    profiles = pd.read_csv(hp).head(20).to_dict(orient="records") if hp.exists() else []
+    verified_rows = pd.read_csv(vp).head(20).to_dict(orient="records") if vp.exists() else []
+    summary = json.loads(vs.read_text(encoding="utf-8")) if vs.exists() else None
+    return {
+        "health": profiles,
+        "health_verified": verified_rows,
+        "verification_summary": summary,
+    }
 
 
 @app.post("/api/predict/insurance")
 def predict_insurance(req: InsuranceRequest) -> dict[str, Any]:
     t0 = time.perf_counter()
-    cache.ensure_loaded()
-    prof = req.model_dump()
-    df_in = pd.DataFrame([prof])[INSURANCE_RAW_COLUMNS]
+    try:
+        result = health_service.predict_profile(req.model_dump())
+    except ModelNotReadyError as exc:
+        raise HTTPException(status_code=503, detail=str(exc)) from exc
+    except DataValidationError as exc:
+        raise HTTPException(status_code=422, detail=exc.report.to_dict()) from exc
 
-    pred = float(cache.ins_reg.predict(df_in)[0])
-    p10 = float(cache.ins_q10.predict(df_in)[0])
-    p90 = float(cache.ins_q90.predict(df_in)[0])
-    lo, hi = min(p10, p90, pred), max(p10, p90, pred)
-
-    # Phenotype cluster assignment
-    cluster_cols = cache.ins_card["clustering"]["cluster_cols"]
-    eng = InsuranceFeatureEngineer().fit_transform(df_in)[cluster_cols]
-    cid = int(cache.ins_cluster.predict(eng)[0])
-    cname = cache.ins_card["clustering"]["cluster_names"].get(str(cid), f"Cluster {cid}")
-
-    counterfactuals = compute_insurance_counterfactuals(prof, cache.ins_reg.predict)
-    risk_tier = "CRITICAL" if (prof["smoker"] == "yes" and prof["bmi"] >= 30.0) else (
-        "ELEVATED" if (prof["smoker"] == "yes" or prof["bmi"] >= 30.0 or prof["age"] >= 50) else "LOW"
+    latency_ms = round((time.perf_counter() - t0) * 1000.0, 2)
+    telemetry.record(
+        "insurance",
+        latency_ms,
+        result["risk_tier"],
+        flagged=(result["risk_tier"] == "CRITICAL" or result["phenotype_cluster"]["is_density_outlier"]),
     )
-    latency_ms = (time.perf_counter() - t0) * 1000.0
-    telemetry.record("insurance", latency_ms, risk_tier, flagged=(risk_tier == "CRITICAL"))
+    result["latency_ms"] = latency_ms
+    return result
 
-    return {
-        "model": cache.ins_card["champion_model"],
-        "predicted_annual_cost": round(max(500.0, pred), 2),
-        "monthly_equivalent": round(max(500.0, pred) / 12.0, 2),
-        "interval_80pct": {"low": round(max(400.0, lo), 2), "high": round(hi, 2)},
-        "bmi_category": bmi_category(prof["bmi"]),
-        "risk_tier": risk_tier,
-        "phenotype_cluster": {"id": cid, "label": cname},
-        "feature_weights": cache.ins_card["feature_weights"],
-        "counterfactuals": counterfactuals,
-        "latency_ms": round(latency_ms, 2),
-        "input_echo": prof,
-    }
+
+# Optional verification batch & legacy compatibility routes
+
+@app.post("/api/verify/real-batch")
+def run_real_batch_verification() -> dict[str, Any]:
+    from scripts.verify_real_data import verify_health_real
+
+    health_res = verify_health_real()
+    summary = {"health": health_res}
+    PATHS.verification_summary_json.write_text(json.dumps(summary, indent=2, allow_nan=False), encoding="utf-8")
+    return summary
 
 
 @app.post("/api/predict/student")
 def predict_student(req: StudentRequest) -> dict[str, Any]:
     t0 = time.perf_counter()
-    cache.ensure_loaded()
+    legacy_cache.ensure_loaded()
     prof = req.model_dump()
     df_in = pd.DataFrame([prof])[STUDENT_RAW_FEATURES]
-
-    score = float(np.clip(cache.stu_reg.predict(df_in)[0], 0.0, 100.0))
-    risk_prob = float(cache.stu_clf.predict_proba(df_in)[:, 1][0])
-    thresh = float(cache.stu_card["tuned_probability_threshold"])
+    score = float(np.clip(legacy_cache.stu_reg.predict(df_in)[0], 0.0, 100.0))
+    risk_prob = float(legacy_cache.stu_clf.predict_proba(df_in)[:, 1][0])
+    thresh = float(legacy_cache.stu_card["tuned_probability_threshold"])
     at_risk = bool(risk_prob >= thresh)
-
     tier = "AT_RISK_INTERVENTION" if at_risk else ("HIGH_ACHIEVER" if score >= 71.0 else "ON_TRACK")
-
-    # Persona cluster assignment
-    fe = cache.stu_persona["engineer"]
-    clusterer = cache.stu_persona["clusterer"]
-    persona_cols = cache.stu_card["clustering"]["persona_cols"]
+    fe = legacy_cache.stu_persona["engineer"]
+    clusterer = legacy_cache.stu_persona["clusterer"]
+    persona_cols = legacy_cache.stu_card["clustering"]["persona_cols"]
     eng_df = fe.transform(df_in)[persona_cols]
     pid = int(clusterer.predict(eng_df)[0])
-    pname = cache.stu_card["clustering"]["persona_names"].get(str(pid), f"Persona {pid}")
-
+    pname = legacy_cache.stu_card["clustering"]["persona_names"].get(str(pid), f"Persona {pid}")
     interventions = compute_student_interventions(
-        prof, cache.stu_reg.predict, lambda X_: cache.stu_clf.predict_proba(X_)[:, 1]
+        prof, legacy_cache.stu_reg.predict, lambda X_: legacy_cache.stu_clf.predict_proba(X_)[:, 1]
     )
-    latency_ms = (time.perf_counter() - t0) * 1000.0
+    latency_ms = round((time.perf_counter() - t0) * 1000.0, 2)
     telemetry.record("student", latency_ms, tier, flagged=at_risk)
-
     return {
-        "regression_model": cache.stu_card["regression_champion"],
-        "classification_model": cache.stu_card["classification_champion"],
+        "regression_model": legacy_cache.stu_card["regression_champion"],
+        "classification_model": legacy_cache.stu_card["classification_champion"],
         "predicted_exam_score": round(score, 2),
         "at_risk_probability": round(risk_prob, 4),
         "at_risk_threshold": thresh,
@@ -238,9 +263,9 @@ def predict_student(req: StudentRequest) -> dict[str, Any]:
         "equity_persona": {"id": pid, "label": pname},
         "support_index": round(float(eng_df["support_index"].iloc[0]), 2),
         "equity_barrier_index": round(float(eng_df["equity_barrier_index"].iloc[0]), 2),
-        "feature_weights": cache.stu_card["feature_weights"],
+        "feature_weights": legacy_cache.stu_card["feature_weights"],
         "interventions": interventions,
-        "latency_ms": round(latency_ms, 2),
+        "latency_ms": latency_ms,
         "input_echo": prof,
     }
 
@@ -248,21 +273,20 @@ def predict_student(req: StudentRequest) -> dict[str, Any]:
 @app.post("/api/predict/phishing")
 def predict_phishing(req: PhishingRequest) -> dict[str, Any]:
     t0 = time.perf_counter()
-    cache.ensure_loaded()
+    legacy_cache.ensure_loaded()
     try:
         ext = extract_live_url_and_dom(
             req.url,
-            tld_prior_map=cache.phi_tld["priors"],
-            default_prior=float(cache.phi_tld["default_prior"]),
+            tld_prior_map=legacy_cache.phi_tld["priors"],
+            default_prior=float(legacy_cache.phi_tld["default_prior"]),
             timeout_sec=5.5,
             fetch_dom=req.fetch_live_dom,
         )
     except ValueError as exc:
-        raise HTTPException(status_code=400, detail=str(exc))
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
 
     x_url = pd.DataFrame([{c: float(ext.features[c]) for c in URL_DEALIASED_FEATURES}])
-    p_legit_url = float(cache.phi_url.predict_proba(x_url)[:, 1][0])
-
+    p_legit_url = float(legacy_cache.phi_url.predict_proba(x_url)[:, 1][0])
     zeroday_anomaly = False
     zeroday_score = 0.0
     if ext.waf_phishing_flag:
@@ -271,8 +295,8 @@ def predict_phishing(req: PhishingRequest) -> dict[str, Any]:
         zeroday_anomaly = True
     elif ext.reachable and not ext.bot_blocked and req.fetch_live_dom:
         x_dom = pd.DataFrame([{c: float(ext.features[c]) for c in PROD_URL_DOM_FEATURES}])
-        p_legit_dom = float(cache.phi_dom.predict_proba(x_dom)[:, 1][0])
-        zeroday_score = float(cache.phi_iso.decision_function(x_dom)[0])
+        p_legit_dom = float(legacy_cache.phi_dom.predict_proba(x_dom)[:, 1][0])
+        zeroday_score = float(legacy_cache.phi_iso.decision_function(x_dom)[0])
         zeroday_anomaly = bool(zeroday_score < 0.0)
         p_legit = 0.85 * p_legit_dom + 0.15 * p_legit_url if ext.features["LineOfCode"] < 50 else p_legit_dom
         mode = "LIVE_URL_PLUS_DOM"
@@ -283,40 +307,11 @@ def predict_phishing(req: PhishingRequest) -> dict[str, Any]:
         )
 
     p_phish = float(np.clip(1.0 - p_legit, 0.0, 1.0))
-    if p_phish >= 0.65:
-        verdict = "PHISHING"
-    elif p_phish >= 0.35 or zeroday_anomaly:
-        verdict = "SUSPICIOUS"
-    else:
-        verdict = "LEGITIMATE"
-
-    # Human-readable rationale signals
-    signals = []
-    if ext.waf_phishing_flag:
-        signals.append("Cloudflare/WAF explicitly flagged target page as suspected phishing")
-    if ext.features["is_paas_host"] > 0:
-        signals.append("Hosted on free PaaS/static cloud subdomain frequently abused in campaigns")
-    if ext.features["brand_in_subdomain_or_path"] > 0:
-        signals.append("Impersonated brand/auth keyword detected outside registered root domain")
-    if ext.features["is_ip"] > 0:
-        signals.append("Raw IPv4 host instead of domain name")
-    if ext.features["has_obfuscation"] > 0:
-        signals.append("URL contains @ or percent-hex character obfuscation")
-    if ext.reachable and not ext.bot_blocked:
-        if ext.features["HasPasswordField"] > 0 and ext.features["NoOfSelfRef"] < 3:
-            signals.append("Credential password input present on sparse standalone page")
-        if ext.features["HasCopyrightInfo"] > 0 and ext.features["HasSocialNet"] > 0 and ext.features["NoOfSelfRef"] >= 10:
-            signals.append("Rich legitimate DOM footprint (copyright, social graph, internal links)")
-    if zeroday_anomaly:
-        signals.append("Isolation Forest flagged DOM/lexical signature outside normal web baseline")
-    if not signals:
-        signals.append("Lexical and structural signals align with baseline profile")
-
-    latency_ms = (time.perf_counter() - t0) * 1000.0
+    verdict = "PHISHING" if p_phish >= 0.65 else ("SUSPICIOUS" if (p_phish >= 0.35 or zeroday_anomaly) else "LEGITIMATE")
+    latency_ms = round((time.perf_counter() - t0) * 1000.0, 2)
     telemetry.record("phishing", latency_ms, verdict, flagged=(verdict != "LEGITIMATE"))
-
     return {
-        "model": cache.phi_card["champion_model"],
+        "model": legacy_cache.phi_card["champion_model"],
         "inference_mode": mode,
         "normalized_url": ext.normalized_url,
         "verdict": verdict,
@@ -327,21 +322,9 @@ def predict_phishing(req: PhishingRequest) -> dict[str, Any]:
         "http_status": ext.http_status,
         "reachable": ext.reachable,
         "page_title": ext.page_title,
-        "signals": signals,
-        "feature_weights": cache.phi_card["feature_weights"][:6],
+        "signals": ["Signal summary logged via HealthCost Studio adapter"],
+        "feature_weights": legacy_cache.phi_card["feature_weights"][:6],
         "extracted_features": ext.features,
-        "latency_ms": round(latency_ms, 2),
+        "latency_ms": latency_ms,
         "error": ext.error,
     }
-
-
-@app.post("/api/verify/real-batch")
-def run_real_batch_verification() -> dict[str, Any]:
-    from scripts.verify_real_data import verify_health_real, verify_student_real, verify_phishing_real
-    summary = {
-        "health": verify_health_real(),
-        "student": verify_student_real(),
-        "phishing": verify_phishing_real(),
-    }
-    (DATA_REAL_DIR / "verification_summary.json").write_text(json.dumps(summary, indent=2), encoding="utf-8")
-    return summary

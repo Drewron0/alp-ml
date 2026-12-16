@@ -1,27 +1,24 @@
 from __future__ import annotations
 
-import json
-import os
+import logging
 from pathlib import Path
 from typing import Any
-
-os.environ.setdefault("MLFLOW_DISABLE_AGENT_HINT", "1")
 
 import mlflow
 from mlflow.tracking import MlflowClient
 
+from src.common.logging_config import configure_logging
+from src.config import PATHS, get_mlflow_tracking_uri
 
-REPO_ROOT = Path(__file__).resolve().parents[2]
-MLOPS_DIR = REPO_ROOT / "mlops"
-MLFLOW_DB = MLOPS_DIR / "mlflow.db"
-ARTIFACT_ROOT = MLOPS_DIR / "mlruns"
+configure_logging()
+logger = logging.getLogger(__name__)
 
 
-def configure_mlflow() -> str:
-    """Point MLflow tracking and registry to the local SQLite MLOps store."""
-    MLOPS_DIR.mkdir(parents=True, exist_ok=True)
-    ARTIFACT_ROOT.mkdir(parents=True, exist_ok=True)
-    tracking_uri = f"sqlite:///{MLFLOW_DB.as_posix()}"
+def configure_mlflow(tracking_uri_override: str | None = None) -> str:
+    """Point MLflow tracking and registry to the configured SQLite MLOps backend."""
+    PATHS.mlops_dir.mkdir(parents=True, exist_ok=True)
+    PATHS.mlflow_artifacts_dir.mkdir(parents=True, exist_ok=True)
+    tracking_uri = tracking_uri_override or get_mlflow_tracking_uri()
     mlflow.set_tracking_uri(tracking_uri)
     return tracking_uri
 
@@ -36,12 +33,13 @@ def log_experiment_run(
     model_artifact_path: str = "model",
     registered_model_name: str | None = None,
     artifact_files: list[Path] | None = None,
+    tracking_uri_override: str | None = None,
 ) -> str:
-    """Log parameters, metrics, tags, and optional sklearn-compatible model to MLflow."""
-    configure_mlflow()
+    """Log parameters, metrics, tags, files, and sklearn-compatible model to MLflow."""
+    configure_mlflow(tracking_uri_override)
     exp = mlflow.get_experiment_by_name(experiment_name)
     if exp is None:
-        mlflow.create_experiment(experiment_name, artifact_location=ARTIFACT_ROOT.as_uri())
+        mlflow.create_experiment(experiment_name, artifact_location=PATHS.mlflow_artifacts_dir.as_uri())
     mlflow.set_experiment(experiment_name)
 
     clean_params = {k: (str(v) if v is None else v) for k, v in params.items()}
@@ -53,9 +51,9 @@ def log_experiment_run(
         mlflow.log_params(clean_params)
         mlflow.log_metrics(clean_metrics)
         if artifact_files:
-            for p in artifact_files:
-                if Path(p).exists():
-                    mlflow.log_artifact(str(p))
+            for artifact_path in artifact_files:
+                if Path(artifact_path).exists():
+                    mlflow.log_artifact(str(artifact_path))
         if model is not None:
             mlflow.sklearn.log_model(
                 sk_model=model,
@@ -66,59 +64,60 @@ def log_experiment_run(
         return run.info.run_id
 
 
-def get_mlops_summary() -> dict[str, Any]:
-    """Read experiments, latest runs, and registered models for the MLOps UI."""
-    tracking_uri = configure_mlflow()
-    client = MlflowClient(tracking_uri=tracking_uri)
-    experiments_out = []
-    for exp in client.search_experiments():
-        if exp.name == "Default":
-            continue
-        runs = client.search_runs(
-            experiment_ids=[exp.experiment_id],
-            order_by=["attributes.start_time DESC"],
-            max_results=20,
-        )
-        run_items = []
-        for r in runs:
-            run_items.append({
-                "run_id": r.info.run_id,
-                "run_name": r.info.run_name,
-                "status": r.info.status,
-                "metrics": {k: round(float(v), 4) for k, v in r.data.metrics.items()},
-                "params": r.data.params,
-                "tags": {k: v for k, v in r.data.tags.items() if not k.startswith("mlflow.")},
-            })
-        experiments_out.append({
-            "experiment_id": exp.experiment_id,
-            "name": exp.name,
-            "run_count": len(run_items),
-            "runs": run_items,
-        })
-
-    registered_out = []
+def get_mlops_summary(tracking_uri_override: str | None = None) -> dict[str, Any]:
+    """Read MLflow experiments and registered models with graceful fallback on DB errors."""
     try:
+        tracking_uri = configure_mlflow(tracking_uri_override)
+        client = MlflowClient(tracking_uri=tracking_uri)
+        experiments_out: list[dict[str, Any]] = []
+        for exp in client.search_experiments():
+            if exp.name == "Default":
+                continue
+            runs = client.search_runs(
+                experiment_ids=[exp.experiment_id],
+                order_by=["attributes.start_time DESC"],
+                max_results=20,
+            )
+            run_items: list[dict[str, Any]] = []
+            for r in runs:
+                run_items.append({
+                    "run_id": r.info.run_id,
+                    "run_name": r.info.run_name,
+                    "status": r.info.status,
+                    "metrics": {k: round(float(v), 4) for k, v in r.data.metrics.items()},
+                    "params": dict(r.data.params),
+                    "tags": {k: v for k, v in r.data.tags.items() if not k.startswith("mlflow.")},
+                })
+            experiments_out.append({
+                "experiment_id": exp.experiment_id,
+                "name": exp.name,
+                "run_count": len(run_items),
+                "runs": run_items,
+            })
+
+        registered_out: list[dict[str, Any]] = []
         for rm in client.search_registered_models():
-            latest = [
-                {
-                    "version": mv.version,
-                    "run_id": mv.run_id,
-                    "status": mv.status,
-                    "creation_timestamp": mv.creation_timestamp,
-                }
-                for mv in (rm.latest_versions or [])
-            ]
-            registered_out.append({"name": rm.name, "versions": latest})
-    except Exception:
-        registered_out = []
+            latest = rm.latest_versions[0] if rm.latest_versions else None
+            registered_out.append({
+                "name": rm.name,
+                "latest_version": latest.version if latest else None,
+                "run_id": latest.run_id if latest else None,
+                "status": latest.status if latest else None,
+            })
 
-    if not experiments_out:
-        snapshot_path = MLOPS_DIR / "mlflow_snapshot.json"
-        if snapshot_path.exists():
-            return json.loads(snapshot_path.read_text(encoding="utf-8"))
-
-    return {
-        "tracking_uri": tracking_uri,
-        "experiments": experiments_out,
-        "registered_models": registered_out,
-    }
+        return {
+            "status": "ok",
+            "tracking_uri": tracking_uri,
+            "experiments": experiments_out,
+            "registered_models": registered_out,
+            "error": None,
+        }
+    except Exception as exc:
+        logger.warning("MLflow summary unavailable (%s): %s", type(exc).__name__, exc)
+        return {
+            "status": "degraded",
+            "tracking_uri": tracking_uri_override or get_mlflow_tracking_uri(),
+            "experiments": [],
+            "registered_models": [],
+            "error": "MLflow store unavailable or degraded; model_card telemetry remains active.",
+        }

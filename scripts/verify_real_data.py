@@ -13,39 +13,46 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
-from src.features.insurance_features import INSURANCE_RAW_COLUMNS, InsuranceFeatureEngineer, compute_insurance_counterfactuals
+from src.config import INSURANCE_RAW_COLUMNS, PATHS
 from src.features.phishing_extractor import PROD_URL_DOM_FEATURES, URL_DEALIASED_FEATURES
 from src.features.student_features import STUDENT_RAW_FEATURES
+from src.models.quantile_guard import format_prediction_interval
+from src.validation.insurance_validator import validate_inference_dataframe
 
-DATA_DIR = REPO_ROOT / "data" / "real_verification"
-MODELS_DIR = REPO_ROOT / "models"
+DATA_DIR = PATHS.real_verification_dir
+MODELS_DIR = PATHS.models_root
 
 
 def verify_health_real() -> dict:
-    df = pd.read_csv(DATA_DIR / "health_real_profiles.csv")
-    reg = joblib.load(MODELS_DIR / "insurance" / "champion_regressor.joblib")
-    q10 = joblib.load(MODELS_DIR / "insurance" / "quantile_p10.joblib")
-    q90 = joblib.load(MODELS_DIR / "insurance" / "quantile_p90.joblib")
+    """Validate external CDC/WHO/World Bank cohorts and check interval & monotonic ordering."""
+    df = pd.read_csv(PATHS.health_real_profiles_csv)
+    X_clean, _ = validate_inference_dataframe(df[list(INSURANCE_RAW_COLUMNS)], allow_extra_columns=False)
+    reg = joblib.load(PATHS.insurance_model_dir / "champion_regressor.joblib")
+    q10 = joblib.load(PATHS.insurance_model_dir / "quantile_p10.joblib")
+    q90 = joblib.load(PATHS.insurance_model_dir / "quantile_p90.joblib")
+    cluster_bundle = joblib.load(PATHS.insurance_model_dir / "phenotype_clusterer.joblib")
 
-    X = df[INSURANCE_RAW_COLUMNS]
-    preds = reg.predict(X)
-    p10 = q10.predict(X)
-    p90 = q90.predict(X)
+    preds = reg.predict(X_clean)
+    p10 = q10.predict(X_clean)
+    p90 = q90.predict(X_clean)
+    intervals = [format_prediction_interval(lo, pt, hi) for lo, pt, hi in zip(p10, preds, p90)]
+    outliers = [cluster_bundle.assess_profile(X_clean.iloc[[idx]])["is_density_outlier"] for idx in range(len(X_clean))]
 
     df_out = df.copy()
-    df_out["pred_annual_charges"] = np.round(preds, 2)
-    df_out["pred_p10"] = np.round(np.minimum(p10, p90), 2)
-    df_out["pred_p90"] = np.round(np.maximum(p10, p90), 2)
+    df_out["pred_annual_charges"] = [iv.point for iv in intervals]
+    df_out["pred_p10"] = [iv.low for iv in intervals]
+    df_out["pred_p90"] = [iv.high for iv in intervals]
+    df_out["is_density_outlier"] = outliers
 
-    # Verify domain monotonicity on real CDC smoker vs non-smoker pairs
     smoker_mean = float(df_out[df_out["smoker"] == "yes"]["pred_annual_charges"].mean())
     nonsmoker_mean = float(df_out[df_out["smoker"] == "no"]["pred_annual_charges"].mean())
-    df_out.to_csv(DATA_DIR / "health_real_verified_predictions.csv", index=False)
+    df_out.to_csv(PATHS.health_real_verified_csv, index=False)
     return {
-        "n_profiles": len(df_out),
+        "n_profiles": int(len(df_out)),
         "nonsmoker_mean_pred": round(nonsmoker_mean, 2),
         "smoker_mean_pred": round(smoker_mean, 2),
         "smoker_multiplier": round(smoker_mean / max(1.0, nonsmoker_mean), 2),
+        "density_outliers_flagged": int(sum(outliers)),
         "monotonic_check_passed": bool(smoker_mean > nonsmoker_mean * 2.0),
     }
 

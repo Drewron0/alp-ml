@@ -1,12 +1,32 @@
 {
   "domain": "insurance",
   "title": "HealthCost Guard (SDG 3 & SDG 1)",
+  "production_ready": true,
   "champion_model": "OLS_LinearRegression",
+  "champion_run_id": "4167a119bc7e433b86b1a4523402aa01",
   "dataset": {
     "raw_rows": 1338,
     "deduplicated_rows": 1337,
+    "duplicate_indices_removed": [
+      581
+    ],
+    "data_sha256": "1c4261ee27e421ad5f8fb499ea41218b1bd5eca43ca49394b4a00f0332fd77c4",
     "train_rows": 1069,
-    "test_rows": 268
+    "test_rows": 268,
+    "random_state": 42
+  },
+  "validation_report": {
+    "passed": true,
+    "mode": "training",
+    "raw_rows": 1338,
+    "valid_rows": 1337,
+    "duplicate_rows_removed": 1,
+    "duplicate_indices": [
+      581
+    ],
+    "issues": [],
+    "data_sha256": "1c4261ee27e421ad5f8fb499ea41218b1bd5eca43ca49394b4a00f0332fd77c4",
+    "timestamp_utc": "2026-12-16T16:46:50+00:00"
   },
   "metrics": {
     "model": "OLS_LinearRegression",
@@ -18,12 +38,14 @@
     "test_mae": 2382.06,
     "test_rmse": 4545.13
   },
-  "interval_coverage_80pct": 0.7799,
+  "interval_coverage_80pct": 0.8172,
   "clustering": {
     "k": 4,
-    "silhouette": 0.3345,
-    "davies_bouldin": 1.0558,
-    "dbscan_outliers": 25,
+    "silhouette": 0.3322,
+    "davies_bouldin": 1.056,
+    "dbscan_eps": 0.95,
+    "dbscan_min_samples": 12,
+    "dbscan_outliers_train": 42,
     "cluster_names": {
       "0": "Mature Preventive Cohort (Non-Smoker)",
       "1": "Young Low-Risk Cohort (Non-Smoker)",
@@ -155,7 +177,7 @@
     {
       "name": "SDG-3 Domain Invariant (Smoker+Obese > Non-Smoker Normal)",
       "passed": true,
-      "detail": "low=4210.2345, high=37186.6515, delta=+32976.4170"
+      "detail": "low=4210.2345, high=37186.6515, delta=+32976.4170 (min=15000.0)"
     },
     {
       "name": "Finite Predictions on Holdout",
@@ -165,7 +187,7 @@
     {
       "name": "Quantile Interval Calibration (P10-P90 Target ~80%)",
       "passed": true,
-      "detail": "empirical_coverage=78.0%"
+      "detail": "empirical_coverage=81.7% (allowed=65%-95%)"
     }
   ],
   "fairness_audit": {

@@ -1,58 +1,55 @@
 <!DOCTYPE html>
-<html lang="en" data-workspace="insurance" data-theme="light">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ImpactML Studio — SDG 3, 4, 9 & 16 Machine Learning Suite</title>
+  <title>HealthCost Guard — MLOps Medical Expenditure Estimator</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/static/styles.css" />
 </head>
 <body>
-  <div class="bg-grid" aria-hidden="true"></div>
-
-  <!-- Top Editorial Navigation Bar -->
   <header class="topbar">
     <div class="topbar-left">
       <div class="brand-mark">
-        <span class="brand-dot"></span>
-        <span class="brand-name">ImpactML</span>
+        <span class="brand-dot" aria-hidden="true"></span>
+        <span class="brand-name">HealthCost Guard</span>
       </div>
       <span class="topbar-divider" aria-hidden="true"></span>
-      <span class="topbar-context" id="topbar-context">SDG 3 &middot; HealthCost Guard</span>
+      <span class="topbar-context" id="topbar-context">SDG 3.4 &amp; SDG 1.3 Simulator</span>
     </div>
 
     <div class="topbar-right">
-      <div class="status-pill" id="api-status-pill" title="Backend & Safety Gate Status">
-        <span class="status-led"></span>
-        <span id="api-status-text">Connecting MLOps</span>
+      <div class="status-pill" id="api-status-pill" role="status" aria-live="polite">
+        <span class="status-led" aria-hidden="true"></span>
+        <span id="api-status-text">Checking MLOps gates</span>
       </div>
-      <button type="button" class="btn-outline" id="toggle-trace-btn" aria-expanded="false">
-        <span class="mono-tag">Console.log</span>
-        <span>Signal Trace</span>
+      <button type="button" class="btn-outline touch-target" id="toggle-trace-btn" aria-expanded="false" aria-controls="trace-drawer">
+        <span class="mono-tag">Trace</span>
+        <span>Signal Inspector</span>
       </button>
     </div>
   </header>
 
-  <!-- Main Workspace Stage -->
   <main class="stage">
-    <!-- ==================== WORKSPACE 1: HEALTHCOST GUARD (SDG 3) ==================== -->
-    <section id="ws-insurance" class="workspace active" aria-labelledby="ins-heading">
+    <div id="global-alert" class="alert-banner hidden" role="alert" aria-live="assertive"></div>
+
+    <section id="ws-simulator" class="workspace active" aria-labelledby="sim-heading">
       <div class="ws-hero">
-        <div class="score-badge" title="Validation Holdout R2">
-          <span class="score-badge-top">MODEL R&sup2;</span>
-          <span class="score-badge-val tabular" id="ins-badge-r2">0.88</span>
+        <div class="score-badge" title="Champion Holdout R-Squared">
+          <span class="score-badge-top">HOLDOUT R2</span>
+          <span class="score-badge-val tabular" id="ins-badge-r2">--</span>
         </div>
         <div class="ws-hero-copy">
           <div class="ws-meta-row">
-            <span class="meta-chip">SDG 3.4 &middot; NCD Prevention</span>
-            <span class="meta-chip">SDG 1.3 &middot; Financial Shield</span>
-            <span class="meta-chip mono" id="ins-model-chip">Champion loading...</span>
+            <span class="meta-chip">SDG 3.4 NCD Prevention</span>
+            <span class="meta-chip">SDG 1.3 Financial Shield</span>
+            <span class="meta-chip mono" id="ins-model-chip">Loading champion model...</span>
           </div>
-          <h1 id="ins-heading">HealthCost Guard</h1>
+          <h1 id="sim-heading">HealthCost Guard</h1>
           <p class="ws-lead">
-            Preventive health-economics estimator modeling the non-linear synergy between tobacco use and BMI, with calibrated 80% cost intervals and lifestyle ROI counterfactuals.
+            MLOps medical cost estimator modeling non-linear smoking and WHO BMI synergy across eight regression paradigms, with 80% quantile prediction intervals and phenotype risk clustering.
           </p>
         </div>
       </div>
@@ -60,521 +57,300 @@
       <div class="hairline-rule"></div>
 
       <div class="split-grid">
-        <!-- Left Input Controls -->
-        <div class="control-column">
+        <section class="control-column" aria-labelledby="inputs-heading">
           <div class="section-bar">
-            <h2>Patient &amp; Demographic Inputs</h2>
+            <h2 id="inputs-heading">Profile Inputs</h2>
             <div class="sample-loader">
-              <label for="ins-real-select" class="sr-only">Load real CDC/WHO profile</label>
-              <select id="ins-real-select" class="select-compact">
+              <label for="ins-real-select" class="sr-only">Load real CDC or WHO cohort profile</label>
+              <select id="ins-real-select" class="select-compact touch-target">
                 <option value="">Load real CDC / WHO cohort...</option>
               </select>
             </div>
           </div>
 
-          <form id="ins-form" class="studio-form">
+          <form id="ins-form" class="studio-form" novalidate>
             <div class="form-row-2">
-              <label class="field">
-                <span class="field-label">Age <span class="tabular val-echo" id="ins-age-val">39 yrs</span></span>
-                <input type="range" id="ins-age" name="age" min="18" max="64" value="39" />
-              </label>
-              <label class="field">
-                <span class="field-label">Body Mass Index (BMI) <span class="tabular val-echo" id="ins-bmi-val">32.4</span></span>
-                <input type="range" id="ins-bmi" name="bmi" min="16" max="52" step="0.1" value="32.4" />
-              </label>
+              <div class="field">
+                <label class="field-label" for="ins-age">
+                  <span>Age (years, 18-100)</span>
+                  <span class="tabular val-echo" id="ins-age-val">39 yrs</span>
+                </label>
+                <div class="range-pair">
+                  <input type="range" id="ins-age-range" min="18" max="100" step="1" value="39" aria-label="Age slider" />
+                  <input type="number" id="ins-age" name="age" min="18" max="100" step="1" value="39" class="touch-target tabular" />
+                </div>
+              </div>
+
+              <div class="field">
+                <label class="field-label" for="ins-bmi">
+                  <span>Body Mass Index (12.0-65.0)</span>
+                  <span class="tabular val-echo" id="ins-bmi-val">32.4 kg/m2</span>
+                </label>
+                <div class="range-pair">
+                  <input type="range" id="ins-bmi-range" min="12" max="65" step="0.1" value="32.4" aria-label="BMI slider" />
+                  <input type="number" id="ins-bmi" name="bmi" min="12" max="65" step="0.1" value="32.4" class="touch-target tabular" />
+                </div>
+              </div>
             </div>
 
             <div class="form-row-2">
-              <label class="field">
-                <span class="field-label">Dependents (Children)</span>
-                <input type="number" id="ins-children" name="children" min="0" max="10" value="1" />
-              </label>
-              <label class="field">
-                <span class="field-label">Biological Sex</span>
-                <select id="ins-sex" name="sex">
+              <div class="field">
+                <label class="field-label" for="ins-children">Dependents (0-12)</label>
+                <input type="number" id="ins-children" name="children" min="0" max="12" step="1" value="1" class="touch-target tabular" />
+              </div>
+              <div class="field">
+                <label class="field-label" for="ins-sex">Biological Sex</label>
+                <select id="ins-sex" name="sex" class="touch-target">
                   <option value="female">Female</option>
                   <option value="male" selected>Male</option>
                 </select>
-              </label>
+              </div>
             </div>
 
             <div class="form-row-2">
-              <label class="field">
-                <span class="field-label">Smoking Status</span>
-                <select id="ins-smoker" name="smoker">
+              <div class="field">
+                <label class="field-label" for="ins-smoker">Smoking Status</label>
+                <select id="ins-smoker" name="smoker" class="touch-target">
                   <option value="no">Non-smoker</option>
                   <option value="yes" selected>Active smoker</option>
                 </select>
-              </label>
-              <label class="field">
-                <span class="field-label">US Region</span>
-                <select id="ins-region" name="region">
+              </div>
+              <div class="field">
+                <label class="field-label" for="ins-region">US Region</label>
+                <select id="ins-region" name="region" class="touch-target">
                   <option value="northeast">Northeast</option>
                   <option value="northwest">Northwest</option>
                   <option value="southeast" selected>Southeast</option>
                   <option value="southwest">Southwest</option>
                 </select>
-              </label>
+              </div>
             </div>
+
+            <div id="ins-form-error" class="form-error hidden" role="alert"></div>
 
             <div class="form-actions">
-              <button type="submit" class="btn-primary">Calculate Health Cost &amp; ROI</button>
-              <button type="button" class="btn-ghost" id="ins-reset-btn">Reset Baseline</button>
+              <button type="submit" id="ins-submit-btn" class="btn-primary touch-target">Calculate Health Cost</button>
+              <button type="button" id="ins-reset-btn" class="btn-ghost touch-target">Reset Profile</button>
             </div>
           </form>
-        </div>
 
-        <!-- Right Telemetry & Output Canvas -->
-        <div class="output-column">
+          <div class="disclaimer-box" id="ins-disclaimer" role="note">
+            <strong>Methodological Scope:</strong> Forecast intervals and counterfactual reductions represent historical observational associations, not causal clinical guarantees or insurance underwriting quotes (van Geloven et al., 2020).
+          </div>
+        </section>
+
+        <section class="output-column" aria-labelledby="forecast-heading" aria-live="polite">
+          <h2 id="forecast-heading" class="sr-only">Predicted Medical Expenditure Output</h2>
+
           <div class="kpi-header">
             <div>
               <span class="kpi-caption">Estimated Annual Medical Expenditure</span>
-              <div class="kpi-big tabular" id="ins-cost-big">$37,420</div>
-              <div class="kpi-sub tabular" id="ins-interval-sub">80% interval: $31,800 &ndash; $43,100 &middot; $3,118 / mo</div>
+              <div class="kpi-big tabular" id="ins-cost-big">--</div>
+              <div class="kpi-sub tabular" id="ins-interval-sub">80% quantile interval: awaiting calculation</div>
             </div>
-            <div class="tier-pill critical" id="ins-risk-pill">CRITICAL</div>
+            <div class="badge-stack">
+              <span class="tier-pill neutral" id="ins-risk-pill">STANDBY</span>
+              <span class="ood-pill hidden" id="ins-ood-pill"></span>
+            </div>
+          </div>
+
+          <div class="interval-bar-wrap" aria-hidden="true">
+            <div class="interval-track">
+              <div class="interval-band" id="ins-interval-band"></div>
+              <div class="interval-marker" id="ins-interval-marker"></div>
+            </div>
+            <div class="interval-labels tabular">
+              <span id="ins-p10-label">P10: --</span>
+              <span id="ins-point-label">Point: --</span>
+              <span id="ins-p90-label">P90: --</span>
+            </div>
           </div>
 
           <div class="spec-grid-3">
             <div class="spec-cell">
-              <span class="spec-k">BMI Classification</span>
-              <span class="spec-v" id="ins-bmi-cat">Obese (Class I+)</span>
+              <span class="spec-k">WHO BMI Category</span>
+              <span class="spec-v" id="ins-bmi-cat">--</span>
             </div>
             <div class="spec-cell">
-              <span class="spec-k">Phenotype Cluster (K-Means)</span>
-              <span class="spec-v" id="ins-cluster-label">Critical NCD Synergy</span>
+              <span class="spec-k">K-Means Risk Cohort</span>
+              <span class="spec-v" id="ins-cluster-label">--</span>
             </div>
             <div class="spec-cell">
-              <span class="spec-k">Inference Latency</span>
-              <span class="spec-v mono tabular" id="ins-latency">12.4 ms</span>
+              <span class="spec-k">Latency / NN Dist</span>
+              <span class="spec-v mono tabular" id="ins-latency">--</span>
             </div>
           </div>
 
-          <!-- Awwwards Proportional Weighted Attribution Bar -->
-          <div class="attrib-block">
-            <div class="attrib-header">
-              <span>Proportional Cost-Driver Attribution</span>
-              <span class="mono">Permutation R&sup2; Share</span>
+          <div class="attribution-block">
+            <div class="block-head">
+              <h3>Feature Attribution Share</h3>
+              <span class="mono micro-note">Holdout permutation importance</span>
             </div>
-            <div class="prop-bar" id="ins-prop-bar"></div>
-            <div class="prop-labels" id="ins-prop-labels"></div>
-          </div>
-
-          <!-- Preventive SDG 3.4 Counterfactuals -->
-          <div class="counterfactual-block">
-            <h3>SDG 3.4 Preventive Intervention ROI</h3>
-            <div class="cf-list" id="ins-cf-list"></div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ==================== WORKSPACE 2: EDUEQUITY ADVISOR (SDG 4) ==================== -->
-    <section id="ws-student" class="workspace" aria-labelledby="stu-heading">
-      <div class="ws-hero">
-        <div class="score-badge" title="At-Risk ROC-AUC">
-          <span class="score-badge-top">AT-RISK AUC</span>
-          <span class="score-badge-val tabular" id="stu-badge-auc">0.94</span>
-        </div>
-        <div class="ws-hero-copy">
-          <div class="ws-meta-row">
-            <span class="meta-chip">SDG 4.1 &middot; Learning Outcomes</span>
-            <span class="meta-chip">SDG 4.5 &middot; Equity &amp; Access</span>
-            <span class="meta-chip mono" id="stu-model-chip">Champion loading...</span>
-          </div>
-          <h1 id="stu-heading">EduEquity Advisor</h1>
-          <p class="ws-lead">
-            Early-warning academic intervention studio combining score forecasting, recall-tuned risk classification, PCA+K-Means equity personas, and simulated school support plans.
-          </p>
-        </div>
-      </div>
-
-      <div class="hairline-rule"></div>
-
-      <div class="split-grid">
-        <div class="control-column">
-          <div class="section-bar">
-            <h2>Student &amp; Equity Profile</h2>
-            <div class="sample-loader">
-              <label for="stu-real-select" class="sr-only">Load real UCI 320 student</label>
-              <select id="stu-real-select" class="select-compact">
-                <option value="">Load real UCI 320 student...</option>
-              </select>
-            </div>
-          </div>
-
-          <form id="stu-form" class="studio-form">
-            <div class="form-row-2">
-              <label class="field">
-                <span class="field-label">Study Hours / Week <span class="tabular val-echo" id="stu-hours-val">16 hrs</span></span>
-                <input type="range" id="stu-hours" name="Hours_Studied" min="1" max="44" value="16" />
-              </label>
-              <label class="field">
-                <span class="field-label">Attendance Rate <span class="tabular val-echo" id="stu-att-val">76%</span></span>
-                <input type="range" id="stu-att" name="Attendance" min="50" max="100" value="76" />
-              </label>
-            </div>
-
-            <div class="form-row-3">
-              <label class="field">
-                <span class="field-label">Previous Score</span>
-                <input type="number" id="stu-prev" name="Previous_Scores" min="30" max="100" value="65" />
-              </label>
-              <label class="field">
-                <span class="field-label">Tutoring / Mo</span>
-                <input type="number" id="stu-tut" name="Tutoring_Sessions" min="0" max="8" value="1" />
-              </label>
-              <label class="field">
-                <span class="field-label">Sleep Hours</span>
-                <input type="number" id="stu-sleep" name="Sleep_Hours" min="4" max="10" value="6" />
-              </label>
-            </div>
-
-            <div class="form-row-3">
-              <label class="field">
-                <span class="field-label">Resource Access</span>
-                <select id="stu-res" name="Access_to_Resources">
-                  <option value="Low" selected>Low</option>
-                  <option value="Medium">Medium</option>
-                  <option value="High">High</option>
-                </select>
-              </label>
-              <label class="field">
-                <span class="field-label">Parental Support</span>
-                <select id="stu-par" name="Parental_Involvement">
-                  <option value="Low">Low</option>
-                  <option value="Medium" selected>Medium</option>
-                  <option value="High">High</option>
-                </select>
-              </label>
-              <label class="field">
-                <span class="field-label">Motivation</span>
-                <select id="stu-mot" name="Motivation_Level">
-                  <option value="Low">Low</option>
-                  <option value="Medium" selected>Medium</option>
-                  <option value="High">High</option>
-                </select>
-              </label>
-            </div>
-
-            <div class="form-row-3">
-              <label class="field">
-                <span class="field-label">Family Income</span>
-                <select id="stu-inc" name="Family_Income">
-                  <option value="Low" selected>Low</option>
-                  <option value="Medium">Medium</option>
-                  <option value="High">High</option>
-                </select>
-              </label>
-              <label class="field">
-                <span class="field-label">Internet Access</span>
-                <select id="stu-net" name="Internet_Access">
-                  <option value="Yes" selected>Yes</option>
-                  <option value="No">No</option>
-                </select>
-              </label>
-              <label class="field">
-                <span class="field-label">Commute Distance</span>
-                <select id="stu-dist" name="Distance_from_Home">
-                  <option value="Near">Near</option>
-                  <option value="Moderate" selected>Moderate</option>
-                  <option value="Far">Far</option>
-                </select>
-              </label>
-            </div>
-
-            <div class="form-row-3">
-              <label class="field">
-                <span class="field-label">Teacher Quality</span>
-                <select id="stu-tq" name="Teacher_Quality">
-                  <option value="Low">Low</option>
-                  <option value="Medium" selected>Medium</option>
-                  <option value="High">High</option>
-                </select>
-              </label>
-              <label class="field">
-                <span class="field-label">Peer Influence</span>
-                <select id="stu-peer" name="Peer_Influence">
-                  <option value="Negative">Negative</option>
-                  <option value="Neutral" selected>Neutral</option>
-                  <option value="Positive">Positive</option>
-                </select>
-              </label>
-              <label class="field">
-                <span class="field-label">Learning Disability</span>
-                <select id="stu-ld" name="Learning_Disabilities">
-                  <option value="No" selected>No</option>
-                  <option value="Yes">Yes</option>
-                </select>
-              </label>
-            </div>
-
-            <input type="hidden" name="Extracurricular_Activities" value="Yes" />
-            <input type="hidden" name="School_Type" value="Public" />
-            <input type="hidden" name="Physical_Activity" value="3" />
-            <input type="hidden" name="Parental_Education_Level" value="High School" />
-            <input type="hidden" name="Gender" value="Female" />
-
-            <div class="form-actions">
-              <button type="submit" class="btn-primary">Run Assessment &amp; Action Plan</button>
-              <button type="button" class="btn-ghost" id="stu-reset-btn">Reset Profile</button>
-            </div>
-          </form>
-        </div>
-
-        <div class="output-column">
-          <div class="kpi-header">
-            <div>
-              <span class="kpi-caption">Forecasted Exam Score (0 &ndash; 100 Scale)</span>
-              <div class="kpi-big tabular" id="stu-score-big">64.2</div>
-              <div class="kpi-sub tabular" id="stu-risk-sub">At-risk probability: 62.0% (Alert cutoff: 45%)</div>
-            </div>
-            <div class="tier-pill elevated" id="stu-tier-pill">AT RISK</div>
-          </div>
-
-          <div class="spec-grid-3">
-            <div class="spec-cell">
-              <span class="spec-k">SDG-4 Equity Persona</span>
-              <span class="spec-v" id="stu-persona-label">Priority Equity Cohort</span>
-            </div>
-            <div class="spec-cell">
-              <span class="spec-k">Support / Barrier Index</span>
-              <span class="spec-v mono tabular" id="stu-indices">4.5 / 3.5</span>
-            </div>
-            <div class="spec-cell">
-              <span class="spec-k">Inference Latency</span>
-              <span class="spec-v mono tabular" id="stu-latency">9.8 ms</span>
-            </div>
-          </div>
-
-          <div class="attrib-block">
-            <div class="attrib-header">
-              <span>Academic Outcome Driver Breakdown</span>
-              <span class="mono">Permutation Importance</span>
-            </div>
-            <div class="prop-bar" id="stu-prop-bar"></div>
-            <div class="prop-labels" id="stu-prop-labels"></div>
+            <div id="ins-attribution-bar" class="attribution-bar"></div>
+            <div id="ins-attribution-legend" class="attribution-legend"></div>
           </div>
 
           <div class="counterfactual-block">
-            <h3>Recommended School Intervention Plan</h3>
-            <div class="cf-list" id="stu-iv-list"></div>
+            <div class="block-head">
+              <h3>Preventive Counterfactual Scenarios</h3>
+              <span class="mono micro-note">Observational comparisons</span>
+            </div>
+            <div id="ins-counterfactuals" class="counterfactual-list"></div>
           </div>
-        </div>
+        </section>
       </div>
     </section>
 
-    <!-- ==================== WORKSPACE 3: PHISHGUARD SENTINEL (SDG 9 & 16) ==================== -->
-    <section id="ws-phishing" class="workspace" aria-labelledby="phi-heading">
-      <div class="ws-hero">
-        <div class="score-badge dark-badge" title="Domain-Disjoint Holdout Phishing F1">
-          <span class="score-badge-top">PHISH F1</span>
-          <span class="score-badge-val tabular" id="phi-badge-auc">0.999</span>
-        </div>
-        <div class="ws-hero-copy">
-          <div class="ws-meta-row">
-            <span class="meta-chip">SDG 9 &middot; Resilient Digital Infra</span>
-            <span class="meta-chip">SDG 16 &middot; Cybercrime Defense</span>
-            <span class="meta-chip mono" id="phi-model-chip">Zero-Artifact Champion</span>
-          </div>
-          <h1 id="phi-heading">PhishGuard <span class="accent-inline">Sentinel</span></h1>
-          <p class="ws-lead">
-            Live URL and HTML DOM threat scanner engineered without PhiUSIIL's <code>URLSimilarityIndex</code> or <code>https://www.</code> shortcuts, paired with an Isolation Forest zero-day anomaly detector.
-          </p>
-        </div>
-      </div>
-
-      <div class="hairline-rule"></div>
-
-      <form id="phi-form" class="command-bar">
-        <div class="command-input-wrap">
-          <span class="mono command-prefix">SCAN://</span>
-          <input
-            type="text"
-            id="phi-url"
-            name="url"
-            class="mono command-input"
-            placeholder="https://github.com/fastapi/fastapi or paste a suspicious URL..."
-            value="https://github.com/fastapi/fastapi"
-            required
-          />
-        </div>
-        <label class="toggle-chip">
-          <input type="checkbox" id="phi-fetch-dom" checked />
-          <span>Inspect Live DOM</span>
-        </label>
-        <button type="submit" class="btn-primary" id="phi-scan-btn">Run Threat Scan</button>
-      </form>
-
-      <div class="preset-strip" id="phi-preset-strip">
-        <span class="preset-label">Real Scraped Samples:</span>
-        <!-- Populated dynamically from /api/real-samples -->
-      </div>
-
-      <div class="split-grid phi-split">
-        <div class="output-column full-span">
-          <div class="kpi-header">
-            <div>
-              <span class="kpi-caption">Threat Classification Verdict</span>
-              <div class="kpi-big tabular" id="phi-verdict-big">LEGITIMATE</div>
-              <div class="kpi-sub tabular" id="phi-prob-sub">Phishing Risk: 0.8% &middot; Mode: LIVE_URL_PLUS_DOM</div>
-            </div>
-            <div class="tier-pill safe" id="phi-status-pill">VERIFIED SAFE</div>
-          </div>
-
-          <div class="spec-grid-4">
-            <div class="spec-cell">
-              <span class="spec-k">HTTP Status</span>
-              <span class="spec-v mono tabular" id="phi-http-status">200</span>
-            </div>
-            <div class="spec-cell">
-              <span class="spec-k">Zero-Day Anomaly</span>
-              <span class="spec-v mono" id="phi-zeroday">Normal Manifold</span>
-            </div>
-            <div class="spec-cell">
-              <span class="spec-k">Page Title</span>
-              <span class="spec-v truncate" id="phi-title">-</span>
-            </div>
-            <div class="spec-cell">
-              <span class="spec-k">Scan Latency</span>
-              <span class="spec-v mono tabular" id="phi-latency">0 ms</span>
-            </div>
-          </div>
-
-          <div class="attrib-block">
-            <div class="attrib-header">
-              <span>Global Structural &amp; Lexical Feature Importance</span>
-              <span class="mono">De-Biased LightGBM</span>
-            </div>
-            <div class="prop-bar" id="phi-prop-bar"></div>
-            <div class="prop-labels" id="phi-prop-labels"></div>
-          </div>
-
-          <div class="signals-grid">
-            <div class="counterfactual-block">
-              <h3>Detected Threat &amp; Trust Signals</h3>
-              <ul class="signal-list" id="phi-signal-list"></ul>
-            </div>
-            <div class="counterfactual-block">
-              <h3>Extracted Live Telemetry Snapshot</h3>
-              <div class="mini-telemetry-grid mono tabular" id="phi-feature-grid"></div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ==================== WORKSPACE 4: MLOPS & REGISTRY ==================== -->
     <section id="ws-mlops" class="workspace" aria-labelledby="mlops-heading">
-      <div class="ws-hero">
-        <div class="score-badge">
-          <span class="score-badge-top">SAFETY GATES</span>
-          <span class="score-badge-val tabular" id="mlops-gates-count">12/12</span>
-        </div>
+      <div class="ws-hero compact">
         <div class="ws-hero-copy">
           <div class="ws-meta-row">
-            <span class="meta-chip">MLflow 3.18 Registry</span>
-            <span class="meta-chip">FastAPI + Docker</span>
-            <span class="meta-chip">Zero-Leakage Verified</span>
+            <span class="meta-chip">MLflow Tracking &amp; Registry</span>
+            <span class="meta-chip">Data Validation Gate</span>
+            <span class="meta-chip">Fairness Audit</span>
           </div>
-          <h1 id="mlops-heading">MLOps Registry &amp; Verification</h1>
+          <h1 id="mlops-heading">MLOps, Validation &amp; Safety Audit</h1>
           <p class="ws-lead">
-            Live telemetry from <code>mlops/mlflow.db</code>, automated model safety gates, subgroup fairness audits, and real-time inference drift logs.
+            Full experimental provenance across data deduplication, 8-model 5-fold cross-validation, 4 automated safety gates, and demographic error parity.
           </p>
         </div>
       </div>
 
       <div class="hairline-rule"></div>
 
-      <div class="mlops-stack">
-        <div class="spec-grid-4" id="mlops-telemetry-strip">
-          <div class="spec-cell"><span class="spec-k">Total Predictions Served</span><span class="spec-v mono tabular" id="tel-total">0</span></div>
-          <div class="spec-cell"><span class="spec-k">High-Risk Alerts</span><span class="spec-v mono tabular" id="tel-alerts">0</span></div>
-          <div class="spec-cell"><span class="spec-k">Tracked MLflow Runs</span><span class="spec-v mono tabular" id="tel-runs">-</span></div>
-          <div class="spec-cell"><span class="spec-k">Registered Champions</span><span class="spec-v mono tabular" id="tel-models">-</span></div>
+      <div class="audit-grid">
+        <article class="audit-panel">
+          <div class="block-head">
+            <h2>Data Validation Gate</h2>
+            <span class="mono micro-note" id="val-sha-badge">--</span>
+          </div>
+          <div id="val-report-body" class="kv-list"></div>
+        </article>
+
+        <article class="audit-panel">
+          <div class="block-head">
+            <h2>Automated 4-Gate Safety Audit</h2>
+            <span class="mono micro-note" id="gate-summary-badge">--</span>
+          </div>
+          <div id="safety-gates-body" class="gate-list"></div>
+        </article>
+      </div>
+
+      <article class="audit-panel full-width">
+        <div class="block-head">
+          <h2>8-Model Cross-Validation &amp; Holdout Leaderboard</h2>
+          <span class="mono micro-note">Selected by lowest 5-fold CV RMSE</span>
         </div>
+        <div class="table-scroll">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th scope="col">Model</th>
+                <th scope="col">CV R2</th>
+                <th scope="col">CV MAE</th>
+                <th scope="col">CV RMSE</th>
+                <th scope="col">Train R2</th>
+                <th scope="col">Test R2</th>
+                <th scope="col">Test MAE</th>
+                <th scope="col">Test RMSE</th>
+              </tr>
+            </thead>
+            <tbody id="leaderboard-tbody"></tbody>
+          </table>
+        </div>
+      </article>
 
-        <div class="gates-grid" id="mlops-gates-container"></div>
-
-        <div class="table-block">
-          <div class="attrib-header">
-            <span>MLflow Experiment Runs &amp; Benchmarks</span>
-            <button type="button" class="btn-ghost btn-sm" id="refresh-mlops-btn">Refresh Telemetry</button>
+      <div class="audit-grid">
+        <article class="audit-panel">
+          <div class="block-head">
+            <h2>Subgroup Fairness Audit</h2>
+            <span class="mono micro-note">Sex &amp; US Region holdout residuals</span>
           </div>
           <div class="table-scroll">
-            <table class="data-table" id="mlops-runs-table">
+            <table class="data-table compact">
               <thead>
                 <tr>
-                  <th>Experiment</th>
-                  <th>Run Name</th>
-                  <th>Primary Metric</th>
-                  <th>Secondary Metric</th>
-                  <th>Status</th>
+                  <th scope="col">Slice</th>
+                  <th scope="col">N</th>
+                  <th scope="col">MAE</th>
+                  <th scope="col">RMSE</th>
+                  <th scope="col">Mean Bias</th>
                 </tr>
               </thead>
-              <tbody></tbody>
+              <tbody id="fairness-tbody"></tbody>
             </table>
           </div>
-        </div>
+        </article>
+
+        <article class="audit-panel">
+          <div class="block-head">
+            <h2>Clustering &amp; MLflow Registry</h2>
+            <span class="mono micro-note" id="mlflow-status-badge">--</span>
+          </div>
+          <div id="clustering-registry-body" class="kv-list"></div>
+        </article>
       </div>
     </section>
 
-    <!-- ==================== WORKSPACE 5: REAL-DATA BENCHMARK ==================== -->
-    <section id="ws-realbench" class="workspace" aria-labelledby="bench-heading">
-      <div class="ws-hero">
-        <div class="score-badge">
-          <span class="score-badge-top">EXTERNAL DATA</span>
-          <span class="score-badge-val tabular">3/3</span>
-        </div>
+    <section id="ws-cohorts" class="workspace" aria-labelledby="cohorts-heading">
+      <div class="ws-hero compact">
         <div class="ws-hero-copy">
           <div class="ws-meta-row">
-            <span class="meta-chip">CDC BRFSS + WHO + World Bank</span>
-            <span class="meta-chip">UCI 320 Students</span>
-            <span class="meta-chip">OpenPhish Live Feed</span>
+            <span class="meta-chip">CDC BRFSS</span>
+            <span class="meta-chip">WHO GHO BMI</span>
+            <span class="meta-chip">World Bank CC BY 4.0</span>
           </div>
-          <h1 id="bench-heading">Real-World Verification Bench</h1>
+          <h1 id="cohorts-heading">External Public Cohort Benchmark</h1>
           <p class="ws-lead">
-            End-to-end validation of all three champion models against scraped and publicly archived real-world data stored in <code>data/real_verification/</code>.
+            16 real-world demographic profiles fetched from open public health agencies to test out-of-sample consistency beyond the Kaggle dataset.
           </p>
         </div>
       </div>
 
       <div class="hairline-rule"></div>
 
-      <div class="bench-actions">
-        <button type="button" class="btn-primary" id="run-real-bench-btn">Execute Live Real-Data Batch Verification</button>
-        <span class="mono muted-note" id="bench-status-note">Loaded pre-verified external snapshot</span>
-      </div>
+      <div id="external-summary-strip" class="spec-grid-3"></div>
 
-      <div class="bench-cards" id="real-bench-results"></div>
+      <article class="audit-panel full-width">
+        <div class="block-head">
+          <h2>Verified Cohort Predictions</h2>
+          <span class="mono micro-note">Click any row to inspect inside Simulator</span>
+        </div>
+        <div class="table-scroll">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th scope="col">Profile</th>
+                <th scope="col">Age / BMI</th>
+                <th scope="col">Smoker</th>
+                <th scope="col">Predicted Annual</th>
+                <th scope="col">80% Interval</th>
+                <th scope="col">OOD</th>
+                <th scope="col">Action</th>
+              </tr>
+            </thead>
+            <tbody id="cohorts-tbody"></tbody>
+          </table>
+        </div>
+      </article>
     </section>
   </main>
 
-  <!-- Ethiack-Inspired Collapsible Signal Trace Sidebar -->
-  <aside id="trace-drawer" class="trace-drawer" aria-hidden="true">
-    <div class="trace-header">
-      <span class="mono">Console.log &middot; Signal Trace</span>
-      <button type="button" class="btn-ghost btn-sm" id="close-trace-btn">Close</button>
-    </div>
-    <div class="trace-body">
-      <div class="trace-meta mono" id="trace-meta">Awaiting inference call...</div>
-      <pre class="trace-json mono" id="trace-json">{
-  "status": "ready",
-  "hint": "Trigger any model prediction or live URL scan to inspect extracted features and MLflow metadata."
-}</pre>
-    </div>
-  </aside>
-
-  <!-- Awwwards Floating Bottom Pill Dock -->
   <nav class="floating-dock" aria-label="Workspace Navigation">
-    <span class="dock-brand">ML.</span>
-    <button type="button" class="dock-pill active" data-target="insurance">01 HealthCost</button>
-    <button type="button" class="dock-pill" data-target="student">02 EduEquity</button>
-    <button type="button" class="dock-pill" data-target="phishing">03 PhishGuard</button>
-    <button type="button" class="dock-pill" data-target="mlops">04 MLOps</button>
-    <button type="button" class="dock-pill dock-cta" data-target="realbench">Real Bench</button>
+    <button type="button" class="dock-pill active touch-target" data-target="simulator">Risk Simulator</button>
+    <button type="button" class="dock-pill touch-target" data-target="mlops">MLOps &amp; Validation</button>
+    <button type="button" class="dock-pill touch-target" data-target="cohorts">CDC / WHO Cohorts</button>
   </nav>
 
-  <script src="/static/app.js"></script>
+  <aside id="trace-drawer" class="trace-drawer" aria-hidden="true" aria-labelledby="trace-heading">
+    <div class="trace-head">
+      <h2 id="trace-heading">Signal Trace</h2>
+      <button type="button" id="close-trace-btn" class="btn-ghost touch-target" aria-label="Close signal trace">Close (Esc)</button>
+    </div>
+    <div class="trace-meta mono" id="trace-meta">No API calls recorded yet.</div>
+    <pre class="trace-json mono" id="trace-json">{}</pre>
+  </aside>
+
+  <script type="module" src="/static/js/main.js"></script>
 </body>
 </html>

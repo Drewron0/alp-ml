@@ -1,16 +1,114 @@
 from __future__ import annotations
 
-from typing import Literal
-from pydantic import BaseModel, Field
+import math
+from typing import Any, Literal
+
+from pydantic import BaseModel, ConfigDict, Field, field_validator
+
+from src.config import (
+    AGE_MAX,
+    AGE_MIN,
+    ALLOWED_REGION,
+    ALLOWED_SEX,
+    ALLOWED_SMOKER,
+    BMI_MAX,
+    BMI_MIN,
+    CHILDREN_MAX,
+    CHILDREN_MIN,
+)
+
+
+def _reject_bool_and_non_integer(value: Any, field_name: str) -> int:
+    if isinstance(value, bool):
+        raise ValueError(f"{field_name} cannot be a boolean value.")
+    if isinstance(value, int):
+        return value
+    if isinstance(value, float):
+        if not math.isfinite(value) or not value.is_integer():
+            raise ValueError(f"{field_name} must be a whole integer.")
+        return int(value)
+    if isinstance(value, str):
+        stripped = value.strip()
+        if not stripped or "," in stripped:
+            raise ValueError(f"{field_name} must be a plain integer.")
+        try:
+            num = float(stripped)
+        except ValueError as exc:
+            raise ValueError(f"{field_name} must be a valid integer.") from exc
+        if not math.isfinite(num) or not num.is_integer():
+            raise ValueError(f"{field_name} must be a whole integer.")
+        return int(num)
+    raise ValueError(f"{field_name} must be an integer.")
+
+
+def _parse_finite_float(value: Any, field_name: str) -> float:
+    if isinstance(value, bool):
+        raise ValueError(f"{field_name} cannot be a boolean value.")
+    if isinstance(value, (int, float)):
+        num = float(value)
+    elif isinstance(value, str):
+        stripped = value.strip()
+        if not stripped or "," in stripped:
+            raise ValueError(f"{field_name} must use standard dot decimal notation.")
+        try:
+            num = float(stripped)
+        except ValueError as exc:
+            raise ValueError(f"{field_name} must be numeric.") from exc
+    else:
+        raise ValueError(f"{field_name} must be numeric.")
+    if not math.isfinite(num):
+        raise ValueError(f"{field_name} must be finite (no NaN or Infinity).")
+    return num
+
+
+def _normalize_allowed_str(value: Any, allowed: tuple[str, ...], field_name: str) -> str:
+    if not isinstance(value, str):
+        raise ValueError(f"{field_name} must be a string.")
+    norm = value.strip().lower()
+    if norm not in allowed:
+        raise ValueError(f"{field_name} must be one of {allowed}.")
+    return norm
 
 
 class InsuranceRequest(BaseModel):
-    age: int = Field(34, ge=18, le=100)
-    sex: Literal["male", "female"] = "female"
-    bmi: float = Field(29.4, ge=12.0, le=65.0)
-    children: int = Field(1, ge=0, le=12)
-    smoker: Literal["yes", "no"] = "yes"
+    model_config = ConfigDict(extra="forbid")
+
+    age: int = Field(34, ge=AGE_MIN, le=AGE_MAX)
+    sex: Literal["female", "male"] = "female"
+    bmi: float = Field(29.4, ge=BMI_MIN, le=BMI_MAX)
+    children: int = Field(1, ge=CHILDREN_MIN, le=CHILDREN_MAX)
+    smoker: Literal["no", "yes"] = "yes"
     region: Literal["northeast", "northwest", "southeast", "southwest"] = "southeast"
+
+    @field_validator("age", mode="before")
+    @classmethod
+    def check_age(cls, v: Any) -> int:
+        return _reject_bool_and_non_integer(v, "age")
+
+    @field_validator("children", mode="before")
+    @classmethod
+    def check_children(cls, v: Any) -> int:
+        return _reject_bool_and_non_integer(v, "children")
+
+    @field_validator("bmi", mode="before")
+    @classmethod
+    def check_bmi(cls, v: Any) -> float:
+        return _parse_finite_float(v, "bmi")
+
+    @field_validator("sex", mode="before")
+    @classmethod
+    def check_sex(cls, v: Any) -> str:
+        return _normalize_allowed_str(v, ALLOWED_SEX, "sex")
+
+    @field_validator("smoker", mode="before")
+    @classmethod
+    def check_smoker(cls, v: Any) -> str:
+        return _normalize_allowed_str(v, ALLOWED_SMOKER, "smoker")
+
+    @field_validator("region", mode="before")
+    @classmethod
+    def check_region(cls, v: Any) -> str:
+        return _normalize_allowed_str(v, ALLOWED_REGION, "region")
 
 
 class StudentRequest(BaseModel):

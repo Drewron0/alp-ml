@@ -1,6 +1,8 @@
 from __future__ import annotations
 
+import hashlib
 import json
+import logging
 from pathlib import Path
 from typing import Any
 
@@ -11,13 +13,14 @@ from catboost import CatBoostRegressor
 from lightgbm import LGBMRegressor
 from sklearn.cluster import DBSCAN, KMeans
 from sklearn.compose import ColumnTransformer, TransformedTargetRegressor
+from sklearn.ensemble import RandomForestRegressor
 from sklearn.inspection import permutation_importance
 from sklearn.linear_model import LinearRegression, Ridge
 from sklearn.metrics import (
     davies_bouldin_score,
     mean_absolute_error,
-    root_mean_squared_error,
     r2_score,
+    root_mean_squared_error,
     silhouette_score,
 )
 from sklearn.model_selection import KFold, cross_validate, train_test_split
@@ -25,26 +28,55 @@ from sklearn.neural_network import MLPRegressor
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import OneHotEncoder, PolynomialFeatures, StandardScaler
 from sklearn.svm import SVR
-from sklearn.ensemble import RandomForestRegressor
 from xgboost import XGBRegressor
 
+from src.common.logging_config import configure_logging
 from src.common.mlflow_utils import log_experiment_run
 from src.common.safety import (
     check_generalization_gap,
     check_monotonic_pair,
     check_no_nan_inf,
+    check_quantile_calibration,
     regression_subgroup_audit,
 )
-from src.features.insurance_features import (
+from src.config import (
+    ALLOWED_REGION,
+    ALLOWED_SEX,
+    ALLOWED_SMOKER,
+    CALIBRATION_MAX_COVERAGE,
+    CALIBRATION_MIN_COVERAGE,
+    CHARGE_QUARTILE_BINS,
+    CV_FOLDS,
+    DBSCAN_EPS,
+    DBSCAN_MIN_SAMPLES,
     INSURANCE_RAW_COLUMNS,
-    InsuranceFeatureEngineer,
+    INSURANCE_TARGET_COLUMN,
+    KMEANS_CLUSTERS,
+    KMEANS_N_INIT,
+    MLFLOW_CHAMPION_MODEL_NAME,
+    MLFLOW_EXPERIMENT_NAME,
+    PATHS,
+    QUANTILE_HIGH,
+    QUANTILE_LOW,
+    RANDOM_STATE,
+    RIDGE_ALPHA,
+    SAFETY_MAX_R2_GAP,
+    SAFETY_MIN_MONOTONIC_DELTA,
+    SAFETY_MIN_TEST_R2,
+    SVR_C,
+    SVR_EPSILON,
+    TEST_SIZE,
 )
+from src.features.insurance_features import InsuranceFeatureEngineer
+from src.models.cluster_ood import DensityOODClusterBundle
+from src.models.quantile_guard import format_prediction_interval
+from src.validation.insurance_validator import validate_training_dataframe
+
+configure_logging()
+logger = logging.getLogger(__name__)
 
 
-REPO_ROOT = Path(__file__).resolve().parents[2]
-DATA_PATH = REPO_ROOT / "data" / "raw" / "insurance" / "insurance.csv"
-MODEL_DIR = REPO_ROOT / "models" / "insurance"
-
+# Preprocessing builder isolated per candidate pipeline
 
 def _build_preprocessor(use_poly: bool = False) -> ColumnTransformer:
     cat_cols = ["sex", "smoker", "region"]
@@ -56,10 +88,15 @@ def _build_preprocessor(use_poly: bool = False) -> ColumnTransformer:
     num_steps: list[tuple[str, Any]] = [("scaler", StandardScaler())]
     if use_poly:
         num_steps.append(("poly", PolynomialFeatures(degree=2, include_bias=False)))
+    ohe = OneHotEncoder(
+        categories=[list(ALLOWED_SEX), list(ALLOWED_SMOKER), list(ALLOWED_REGION)],
+        handle_unknown="error",
+        sparse_output=False,
+    )
     ct = ColumnTransformer(
         transformers=[
             ("num", Pipeline(num_steps), num_cols),
-            ("cat", OneHotEncoder(handle_unknown="ignore", sparse_output=False), cat_cols),
+            ("cat", ohe, cat_cols),
         ],
         remainder="drop",
     )
@@ -67,23 +104,15 @@ def _build_preprocessor(use_poly: bool = False) -> ColumnTransformer:
     return ct
 
 
-def run_insurance_pipeline(log_mlflow: bool = True) -> dict[str, Any]:
-    MODEL_DIR.mkdir(parents=True, exist_ok=True)
-    raw_df = pd.read_csv(DATA_PATH)
-    n_raw = len(raw_df)
-    df = raw_df.drop_duplicates().reset_index(drop=True)
-    n_dedup = len(df)
+def _row_hashes(df: pd.DataFrame) -> set[str]:
+    return {
+        hashlib.sha256(",".join(str(v) for v in row).encode("utf-8")).hexdigest()
+        for row in df.to_numpy()
+    }
 
-    X = df[INSURANCE_RAW_COLUMNS]
-    y = df["charges"].astype(float)
 
-    # Stratified split on smoker + cost quartiles to preserve heavy right tail
-    strat_bins = df["smoker"].astype(str) + "_" + pd.qcut(y, q=4, labels=False).astype(str)
-    X_train, X_test, y_train, y_test = train_test_split(
-        X, y, test_size=0.20, random_state=42, stratify=strat_bins
-    )
-
-    candidates: dict[str, tuple[Pipeline, dict[str, Any]]] = {
+def _build_candidates() -> dict[str, tuple[Pipeline, dict[str, Any]]]:
+    return {
         "OLS_LinearRegression": (
             Pipeline([
                 ("feat", InsuranceFeatureEngineer()),
@@ -96,28 +125,28 @@ def run_insurance_pipeline(log_mlflow: bool = True) -> dict[str, Any]:
             Pipeline([
                 ("feat", InsuranceFeatureEngineer()),
                 ("prep", _build_preprocessor(use_poly=True)),
-                ("reg", Ridge(alpha=10.0, random_state=42)),
+                ("reg", Ridge(alpha=RIDGE_ALPHA, random_state=RANDOM_STATE)),
             ]),
-            {"family": "polynomial_ridge", "alpha": 10.0, "degree": 2},
+            {"family": "polynomial_ridge", "alpha": RIDGE_ALPHA, "degree": 2},
         ),
         "SVR_RBF_LogTarget": (
             Pipeline([
                 ("feat", InsuranceFeatureEngineer()),
                 ("prep", _build_preprocessor(use_poly=False)),
                 ("reg", TransformedTargetRegressor(
-                    regressor=SVR(kernel="rbf", C=15.0, epsilon=0.08),
+                    regressor=SVR(kernel="rbf", C=SVR_C, epsilon=SVR_EPSILON),
                     func=np.log1p,
                     inverse_func=np.expm1,
                 )),
             ]),
-            {"family": "svm", "kernel": "rbf", "C": 15.0, "log_target": True},
+            {"family": "svm", "kernel": "rbf", "C": SVR_C, "epsilon": SVR_EPSILON, "log_target": True},
         ),
         "RandomForest": (
             Pipeline([
                 ("feat", InsuranceFeatureEngineer()),
                 ("prep", _build_preprocessor(use_poly=False)),
                 ("reg", RandomForestRegressor(
-                    n_estimators=300, max_depth=7, min_samples_leaf=4, random_state=42, n_jobs=-1
+                    n_estimators=300, max_depth=7, min_samples_leaf=4, random_state=RANDOM_STATE, n_jobs=-1
                 )),
             ]),
             {"family": "random_forest", "n_estimators": 300, "max_depth": 7, "min_samples_leaf": 4},
@@ -129,10 +158,10 @@ def run_insurance_pipeline(log_mlflow: bool = True) -> dict[str, Any]:
                 ("reg", XGBRegressor(
                     n_estimators=260, max_depth=3, learning_rate=0.04,
                     subsample=0.85, colsample_bytree=0.85, reg_lambda=2.0,
-                    random_state=42, n_jobs=-1,
+                    random_state=RANDOM_STATE, n_jobs=-1,
                 )),
             ]),
-            {"family": "xgboost", "n_estimators": 260, "max_depth": 3, "lr": 0.04},
+            {"family": "xgboost", "n_estimators": 260, "max_depth": 3, "lr": 0.04, "reg_lambda": 2.0},
         ),
         "LightGBM": (
             Pipeline([
@@ -141,7 +170,7 @@ def run_insurance_pipeline(log_mlflow: bool = True) -> dict[str, Any]:
                 ("reg", LGBMRegressor(
                     n_estimators=240, max_depth=4, num_leaves=12, learning_rate=0.04,
                     min_child_samples=18, subsample=0.85, colsample_bytree=0.85,
-                    random_state=42, verbose=-1,
+                    random_state=RANDOM_STATE, verbose=-1,
                 )),
             ]),
             {"family": "lightgbm", "n_estimators": 240, "max_depth": 4, "num_leaves": 12},
@@ -152,10 +181,10 @@ def run_insurance_pipeline(log_mlflow: bool = True) -> dict[str, Any]:
                 ("prep", _build_preprocessor(use_poly=False)),
                 ("reg", CatBoostRegressor(
                     iterations=350, depth=4, learning_rate=0.04,
-                    l2_leaf_reg=5.0, random_seed=42, verbose=0,
+                    l2_leaf_reg=5.0, random_seed=RANDOM_STATE, verbose=0,
                 )),
             ]),
-            {"family": "catboost", "iterations": 350, "depth": 4, "lr": 0.04},
+            {"family": "catboost", "iterations": 350, "depth": 4, "lr": 0.04, "l2_leaf_reg": 5.0},
         ),
         "MLP_NeuralNet": (
             Pipeline([
@@ -163,16 +192,107 @@ def run_insurance_pipeline(log_mlflow: bool = True) -> dict[str, Any]:
                 ("prep", _build_preprocessor(use_poly=False)),
                 ("reg", MLPRegressor(
                     hidden_layer_sizes=(64, 32), activation="relu", alpha=1.0,
-                    max_iter=1200, early_stopping=True, random_state=42,
+                    max_iter=1200, early_stopping=True, random_state=RANDOM_STATE,
                 )),
             ]),
-            {"family": "ann", "hidden": "(64,32)", "alpha": 1.0},
+            {"family": "ann", "hidden": "(64,32)", "alpha": 1.0, "early_stopping": True},
         ),
     }
 
-    cv = KFold(n_splits=5, shuffle=True, random_state=42)
-    leaderboard = []
+
+def _fit_clusters_and_outliers(X_train: pd.DataFrame) -> tuple[DensityOODClusterBundle, float, float, int]:
+    cluster_cols = ["age", "bmi", "children", "is_smoker", "smoker_x_bmi"]
+    eng_train = InsuranceFeatureEngineer().fit_transform(X_train)[cluster_cols]
+    cluster_pipe = Pipeline([
+        ("scaler", StandardScaler()),
+        ("kmeans", KMeans(n_clusters=KMEANS_CLUSTERS, n_init=KMEANS_N_INIT, random_state=RANDOM_STATE)),
+    ])
+    cluster_pipe.fit(eng_train)
+    labels_train = cluster_pipe.predict(eng_train)
+    scaled_train = cluster_pipe.named_steps["scaler"].transform(eng_train)
+    sil_score = float(silhouette_score(scaled_train, labels_train))
+    dbi_score = float(davies_bouldin_score(scaled_train, labels_train))
+
+    dbscan = DBSCAN(eps=DBSCAN_EPS, min_samples=DBSCAN_MIN_SAMPLES)
+    db_labels = dbscan.fit_predict(scaled_train)
+    db_outliers = int(np.sum(db_labels == -1))
+
+    prof_df = X_train.copy().reset_index(drop=True)
+    prof_df["cluster"] = labels_train
+    cluster_names: dict[int, str] = {}
+    used_names: set[str] = set()
+    for cid, grp in prof_df.groupby("cluster"):
+        sr = float((grp["smoker"] == "yes").mean())
+        mean_bmi = float(grp["bmi"].mean())
+        mean_age = float(grp["age"].mean())
+        mean_ch = float(grp["children"].mean())
+        if sr > 0.5 and mean_bmi >= 29.5:
+            cname = "Critical NCD Synergy (Smoker + Elevated BMI)"
+        elif sr > 0.5:
+            cname = "Tobacco Risk Cohort (Smoker, Moderate BMI)"
+        elif mean_age >= 44.0:
+            cname = "Mature Preventive Cohort (Non-Smoker)"
+        elif mean_ch >= 1.4:
+            cname = "Family Baseline Cohort (Non-Smoker w/ Dependents)"
+        else:
+            cname = "Young Low-Risk Cohort (Non-Smoker)"
+        if cname in used_names:
+            cname = f"{cname} #{int(cid)}"
+        used_names.add(cname)
+        cluster_names[int(cid)] = cname
+
+    bundle = DensityOODClusterBundle(
+        cluster_pipe=cluster_pipe,
+        scaled_reference=scaled_train,
+        cluster_cols=cluster_cols,
+        cluster_names=cluster_names,
+        eps=DBSCAN_EPS,
+    )
+    return bundle, sil_score, dbi_score, db_outliers
+
+
+def run_insurance_pipeline(
+    data_path: Path | None = None,
+    model_dir: Path | None = None,
+    log_mlflow: bool = True,
+    tracking_uri_override: str | None = None,
+) -> dict[str, Any]:
+    """Execute end-to-end validation, 8-model tournament, clustering, safety gates, and MLOps logging."""
+    src_path = data_path or PATHS.raw_insurance_csv
+    out_dir = model_dir or PATHS.insurance_model_dir
+    out_dir.mkdir(parents=True, exist_ok=True)
+
+    # Data Validation gate executed strictly prior to splitting
+    logger.info("Loading raw dataset from %s", src_path)
+    raw_df = pd.read_csv(src_path)
+    df, val_report = validate_training_dataframe(raw_df, allow_extra_columns=False)
+    val_report_path = out_dir / "validation_report.json"
+    val_report_path.write_text(json.dumps(val_report.to_dict(), indent=2, allow_nan=False), encoding="utf-8")
+    logger.info(
+        "Validation passed: %d -> %d unique rows (sha256=%s)",
+        val_report.raw_rows, val_report.valid_rows, val_report.data_sha256[:12],
+    )
+
+    X = df[list(INSURANCE_RAW_COLUMNS)]
+    y = df[INSURANCE_TARGET_COLUMN].astype(float)
+
+    # Stratified split on smoker status x cost quartiles with leakage disjoint check
+    strat_bins = df["smoker"].astype(str) + "_" + pd.qcut(y, q=CHARGE_QUARTILE_BINS, labels=False).astype(str)
+    X_train, X_test, y_train, y_test = train_test_split(
+        X, y, test_size=TEST_SIZE, random_state=RANDOM_STATE, stratify=strat_bins
+    )
+    train_records = pd.concat([X_train, y_train], axis=1)
+    test_records = pd.concat([X_test, y_test], axis=1)
+    overlap = _row_hashes(train_records).intersection(_row_hashes(test_records))
+    if overlap or not set(X_train.index).isdisjoint(X_test.index):
+        raise RuntimeError(f"Zero-leakage invariant violated: {len(overlap)} overlapping records across train/test.")
+
+    # Fair 5-fold cross-validation tournament across 8 models
+    candidates = _build_candidates()
+    cv = KFold(n_splits=CV_FOLDS, shuffle=True, random_state=RANDOM_STATE)
+    leaderboard: list[dict[str, Any]] = []
     fitted_models: dict[str, Pipeline] = {}
+    run_ids: dict[str, str] = {}
 
     for name, (pipe, params) in candidates.items():
         cv_res = cross_validate(
@@ -197,90 +317,54 @@ def run_insurance_pipeline(log_mlflow: bool = True) -> dict[str, Any]:
         leaderboard.append({"model": name, **metrics})
 
         if log_mlflow:
-            log_experiment_run(
-                experiment_name="sdg3_health_insurance_cost",
+            run_params = {**params, "random_state": RANDOM_STATE, "data_sha256": val_report.data_sha256[:12]}
+            run_ids[name] = log_experiment_run(
+                experiment_name=MLFLOW_EXPERIMENT_NAME,
                 run_name=name,
-                params=params,
+                params=run_params,
                 metrics=metrics,
                 tags={"domain": "health_insurance", "sdg": "SDG3_SDG1"},
+                tracking_uri_override=tracking_uri_override,
             )
 
     leaderboard.sort(key=lambda r: r["cv_rmse"])
-    champion_name = leaderboard[0]["model"]
+    champ_row = leaderboard[0]
+    champion_name = champ_row["model"]
     champion = fitted_models[champion_name]
+    logger.info("Champion selected by CV RMSE: %s (cv_rmse=%.2f, test_r2=%.4f)", champion_name, champ_row["cv_rmse"], champ_row["test_r2"])
 
-    # Quantile uncertainty models (10th / 90th percentiles -> 80% interval)
+    # Quantile regression (P10-P90) with ordered interval guard
     q10_pipe = Pipeline([
         ("feat", InsuranceFeatureEngineer()),
         ("prep", _build_preprocessor(use_poly=False)),
         ("reg", LGBMRegressor(
-            objective="quantile", alpha=0.10, n_estimators=220, max_depth=4,
-            num_leaves=12, learning_rate=0.04, min_child_samples=16, random_state=42, verbose=-1
+            objective="quantile", alpha=QUANTILE_LOW, n_estimators=220, max_depth=4,
+            learning_rate=0.04, random_state=RANDOM_STATE, verbose=-1,
         )),
     ])
     q90_pipe = Pipeline([
         ("feat", InsuranceFeatureEngineer()),
         ("prep", _build_preprocessor(use_poly=False)),
         ("reg", LGBMRegressor(
-            objective="quantile", alpha=0.90, n_estimators=220, max_depth=4,
-            num_leaves=12, learning_rate=0.04, min_child_samples=16, random_state=42, verbose=-1
+            objective="quantile", alpha=QUANTILE_HIGH, n_estimators=220, max_depth=4,
+            learning_rate=0.04, random_state=RANDOM_STATE, verbose=-1,
         )),
     ])
     q10_pipe.fit(X_train, y_train)
     q90_pipe.fit(X_train, y_train)
-    p10_test = q10_pipe.predict(X_test)
-    p90_test = q90_pipe.predict(X_test)
-    lo_bound = np.minimum(p10_test, p90_test)
-    hi_bound = np.maximum(p10_test, p90_test)
-    interval_coverage = float(np.mean((y_test.values >= lo_bound) & (y_test.values <= hi_bound)))
 
-    # Unsupervised Patient Risk Phenotypes (KMeans + DBSCAN validation)
-    cluster_cols = ["age", "bmi", "children", "is_smoker", "smoker_x_bmi"]
-    eng_train = InsuranceFeatureEngineer().fit_transform(X_train)[cluster_cols]
-    eng_all = InsuranceFeatureEngineer().fit_transform(X)[cluster_cols]
-    cluster_pipe = Pipeline([
-        ("scaler", StandardScaler()),
-        ("kmeans", KMeans(n_clusters=4, n_init=20, random_state=42)),
-    ])
-    cluster_pipe.fit(eng_train)
-    labels_all = cluster_pipe.predict(eng_all)
-    scaled_all = cluster_pipe.named_steps["scaler"].transform(eng_all)
-    sil_score = float(silhouette_score(scaled_all, labels_all))
-    dbi_score = float(davies_bouldin_score(scaled_all, labels_all))
+    y_test_pred = champion.predict(X_test)
+    q10_preds = q10_pipe.predict(X_test)
+    q90_preds = q90_pipe.predict(X_test)
+    ordered_intervals = [format_prediction_interval(lo, pt, hi) for lo, pt, hi in zip(q10_preds, y_test_pred, q90_preds)]
+    lo_bound = np.asarray([iv.low for iv in ordered_intervals], dtype=float)
+    hi_bound = np.asarray([iv.high for iv in ordered_intervals], dtype=float)
 
-    dbscan = DBSCAN(eps=0.95, min_samples=12)
-    db_labels = dbscan.fit_predict(scaled_all)
-    db_anomalies = int(np.sum(db_labels == -1))
+    # Unsupervised cohort segmentation & DBSCAN OOD bundle (target-blind on X_train only)
+    cluster_bundle, sil_score, dbi_score, db_outliers = _fit_clusters_and_outliers(X_train)
 
-    # Name the 4 clusters dynamically by mean charges & smoker rate
-    prof_df = df.copy()
-    prof_df["cluster"] = labels_all
-    cluster_names: dict[int, str] = {}
-    used_ins_names: set[str] = set()
-    for cid, grp in prof_df.groupby("cluster"):
-        sr = (grp["smoker"] == "yes").mean()
-        mean_bmi = grp["bmi"].mean()
-        mean_age = grp["age"].mean()
-        mean_ch = grp["children"].mean()
-        if sr > 0.5 and mean_bmi >= 29.5:
-            cname = "Critical NCD Synergy (Smoker + Elevated BMI)"
-        elif sr > 0.5:
-            cname = "Tobacco Risk Cohort (Smoker, Moderate BMI)"
-        elif mean_age >= 44:
-            cname = "Mature Preventive Cohort (Non-Smoker)"
-        elif mean_ch >= 1.4:
-            cname = "Family Baseline Cohort (Non-Smoker w/ Dependents)"
-        else:
-            cname = "Young Low-Risk Cohort (Non-Smoker)"
-        if cname in used_ins_names:
-            cname = f"{cname} #{int(cid)}"
-        used_ins_names.add(cname)
-        cluster_names[int(cid)] = cname
-
-    # Permutation importance on holdout test (grouped by raw input column!)
-    perm = permutation_importance(
-        champion, X_test, y_test, n_repeats=15, random_state=42, scoring="r2"
-    )
+    # Permutation importance on holdout grouped by raw inputs
+    perm = permutation_importance(champion, X_test, y_test, n_repeats=15, random_state=RANDOM_STATE, scoring="r2")
     raw_imp = {col: max(0.0, float(val)) for col, val in zip(INSURANCE_RAW_COLUMNS, perm.importances_mean)}
     imp_sum = max(1e-9, sum(raw_imp.values()))
     feature_weights = [
@@ -288,42 +372,87 @@ def run_insurance_pipeline(log_mlflow: bool = True) -> dict[str, Any]:
         for k, v in sorted(raw_imp.items(), key=lambda kv: kv[1], reverse=True)
     ]
 
-    # Safety & Sanity Gates
-    champ_row = leaderboard[0]
-    y_test_pred = champion.predict(X_test)
+    # Automated 4-gate safety audit (blocks release on failure)
     g1 = check_generalization_gap(
         "Generalization Gap (Train vs Test R2)",
-        champ_row["train_r2"], champ_row["test_r2"], max_gap=0.06, min_test_score=0.84
+        champ_row["train_r2"], champ_row["test_r2"], max_gap=SAFETY_MAX_R2_GAP, min_test_score=SAFETY_MIN_TEST_R2,
     )
     low_prof = pd.DataFrame([{"age": 28, "sex": "female", "bmi": 22.5, "children": 0, "smoker": "no", "region": "southwest"}])
     high_prof = pd.DataFrame([{"age": 28, "sex": "female", "bmi": 35.0, "children": 0, "smoker": "yes", "region": "southwest"}])
     g2 = check_monotonic_pair(
         "SDG-3 Domain Invariant (Smoker+Obese > Non-Smoker Normal)",
-        champion.predict, low_prof, high_prof, min_delta=15000.0
+        champion.predict, low_prof, high_prof, min_delta=SAFETY_MIN_MONOTONIC_DELTA,
     )
     g3 = check_no_nan_inf("Finite Predictions on Holdout", champion.predict, X_test)
-    g4_ok = 0.65 <= interval_coverage <= 0.95
-    safety_gates = [
-        {"name": g1.name, "passed": g1.passed, "detail": g1.detail},
-        {"name": g2.name, "passed": g2.passed, "detail": g2.detail},
-        {"name": g3.name, "passed": g3.passed, "detail": g3.detail},
-        {
-            "name": "Quantile Interval Calibration (P10-P90 Target ~80%)",
-            "passed": g4_ok,
-            "detail": f"empirical_coverage={interval_coverage*100:.1f}%",
+    g4, interval_coverage = check_quantile_calibration(
+        "Quantile Interval Calibration (P10-P90 Target ~80%)",
+        y_test.to_numpy(dtype=float), lo_bound, hi_bound,
+        min_coverage=CALIBRATION_MIN_COVERAGE, max_coverage=CALIBRATION_MAX_COVERAGE,
+    )
+    safety_gates = [g1.to_dict(), g2.to_dict(), g3.to_dict(), g4.to_dict()]
+    production_ready = all(gate["passed"] for gate in safety_gates)
+
+    fairness_sex = regression_subgroup_audit(X_test, "sex", y_test.to_numpy(dtype=float), y_test_pred)
+    fairness_region = regression_subgroup_audit(X_test, "region", y_test.to_numpy(dtype=float), y_test_pred)
+
+    card: dict[str, Any] = {
+        "domain": "insurance",
+        "title": "HealthCost Guard (SDG 3 & SDG 1)",
+        "production_ready": production_ready,
+        "champion_model": champion_name,
+        "champion_run_id": run_ids.get(champion_name),
+        "dataset": {
+            "raw_rows": val_report.raw_rows,
+            "deduplicated_rows": val_report.valid_rows,
+            "duplicate_indices_removed": val_report.duplicate_indices,
+            "data_sha256": val_report.data_sha256,
+            "train_rows": int(len(X_train)),
+            "test_rows": int(len(X_test)),
+            "random_state": RANDOM_STATE,
         },
-    ]
+        "validation_report": val_report.to_dict(),
+        "metrics": champ_row,
+        "interval_coverage_80pct": round(interval_coverage, 4),
+        "clustering": {
+            "k": KMEANS_CLUSTERS,
+            "silhouette": round(sil_score, 4),
+            "davies_bouldin": round(dbi_score, 4),
+            "dbscan_eps": DBSCAN_EPS,
+            "dbscan_min_samples": DBSCAN_MIN_SAMPLES,
+            "dbscan_outliers_train": db_outliers,
+            "cluster_names": {str(k): v for k, v in cluster_bundle.cluster_names.items()},
+            "cluster_cols": cluster_bundle.cluster_cols,
+        },
+        "feature_weights": feature_weights,
+        "leaderboard": leaderboard,
+        "safety_gates": safety_gates,
+        "fairness_audit": {"sex": fairness_sex, "region": fairness_region},
+    }
 
-    # Subgroup fairness audit
-    fairness_sex = regression_subgroup_audit(X_test, "sex", y_test.values, y_test_pred)
-    fairness_region = regression_subgroup_audit(X_test, "region", y_test.values, y_test_pred)
+    if not production_ready:
+        failed = [g["name"] for g in safety_gates if not g["passed"]]
+        logger.error("Safety gate failure blocked champion artifact promotion: %s", failed)
+        raise RuntimeError(f"Champion model failed safety gates: {failed}")
 
-    # Register Champion in MLflow
+    card_path = out_dir / "model_card.json"
+    card_path.write_text(json.dumps(card, indent=2, allow_nan=False), encoding="utf-8")
+
+    joblib.dump(champion, out_dir / "champion_regressor.joblib")
+    joblib.dump(q10_pipe, out_dir / "quantile_p10.joblib")
+    joblib.dump(q90_pipe, out_dir / "quantile_p90.joblib")
+    joblib.dump(cluster_bundle, out_dir / "phenotype_clusterer.joblib")
+
     if log_mlflow:
-        log_experiment_run(
-            experiment_name="sdg3_health_insurance_cost",
+        champ_run_id = log_experiment_run(
+            experiment_name=MLFLOW_EXPERIMENT_NAME,
             run_name=f"CHAMPION_{champion_name}",
-            params={"champion": champion_name, "n_train": len(X_train), "n_test": len(X_test)},
+            params={
+                "champion": champion_name,
+                "n_train": len(X_train),
+                "n_test": len(X_test),
+                "random_state": RANDOM_STATE,
+                "data_sha256": val_report.data_sha256[:12],
+            },
             metrics={
                 "test_r2": champ_row["test_r2"],
                 "test_mae": champ_row["test_mae"],
@@ -331,46 +460,18 @@ def run_insurance_pipeline(log_mlflow: bool = True) -> dict[str, Any]:
                 "p10_p90_coverage": round(interval_coverage, 4),
                 "cluster_silhouette": round(sil_score, 4),
             },
-            tags={"stage": "champion", "sdg": "SDG3"},
+            tags={"stage": "champion", "sdg": "SDG3", "production_ready": "true"},
             model=champion,
-            registered_model_name="HealthCostGuardChampion",
+            registered_model_name=MLFLOW_CHAMPION_MODEL_NAME,
+            artifact_files=[val_report_path, card_path],
+            tracking_uri_override=tracking_uri_override,
         )
+        card["champion_run_id"] = champ_run_id
+        card_path.write_text(json.dumps(card, indent=2, allow_nan=False), encoding="utf-8")
 
-    # Save artifacts cleanly
-    joblib.dump(champion, MODEL_DIR / "champion_regressor.joblib")
-    joblib.dump(q10_pipe, MODEL_DIR / "quantile_p10.joblib")
-    joblib.dump(q90_pipe, MODEL_DIR / "quantile_p90.joblib")
-    joblib.dump(cluster_pipe, MODEL_DIR / "phenotype_clusterer.joblib")
-
-    card = {
-        "domain": "insurance",
-        "title": "HealthCost Guard (SDG 3 & SDG 1)",
-        "champion_model": champion_name,
-        "dataset": {
-            "raw_rows": n_raw,
-            "deduplicated_rows": n_dedup,
-            "train_rows": len(X_train),
-            "test_rows": len(X_test),
-        },
-        "metrics": champ_row,
-        "interval_coverage_80pct": round(interval_coverage, 4),
-        "clustering": {
-            "k": 4,
-            "silhouette": round(sil_score, 4),
-            "davies_bouldin": round(dbi_score, 4),
-            "dbscan_outliers": db_anomalies,
-            "cluster_names": cluster_names,
-            "cluster_cols": cluster_cols,
-        },
-        "feature_weights": feature_weights,
-        "leaderboard": leaderboard,
-        "safety_gates": safety_gates,
-        "fairness_audit": {"sex": fairness_sex, "region": fairness_region},
-    }
-    (MODEL_DIR / "model_card.json").write_text(json.dumps(card, indent=2), encoding="utf-8")
     return card
 
 
 if __name__ == "__main__":
     summary = run_insurance_pipeline(log_mlflow=True)
-    print(json.dumps({k: v for k, v in summary.items() if k != "leaderboard"}, indent=2))
+    print(json.dumps({k: v for k, v in summary.items() if k != "leaderboard"}, indent=2, allow_nan=False))
