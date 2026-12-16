@@ -277,7 +277,8 @@ def validate_safe_public_url(url: str) -> str:
         try:
             infos = socket.getaddrinfo(host, None, proto=socket.IPPROTO_TCP)
         except socket.gaierror:
-            return raw  # Unreachable host handled cleanly in live scan fallback
+            # Unreachable host handled cleanly in live scan fallback
+            return raw
         for info in infos:
             addr = info[4][0]
             ip_obj = ipaddress.ip_address(addr)

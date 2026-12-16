@@ -52,6 +52,7 @@ function initTraceDrawer() {
 
   const setOpen = (isOpen) => {
     drawer.classList.toggle("open", isOpen);
+    drawer.inert = !isOpen;
     openBtn.setAttribute("aria-expanded", String(isOpen));
     drawer.setAttribute("aria-hidden", String(!isOpen));
   };
