@@ -1,9 +1,9 @@
-// Risk simulator form validation, race-guarded prediction dispatch, and output binding
+// Risk simulator form validation, race-guarded prediction dispatch, and A/B profile contrasts
 
-import { apiRequest } from "./api.js";
-import { renderAttributionBar, renderCounterfactuals, renderIntervalBar } from "./charts.js";
-import { createEl, formatNumber, formatUsd } from "./sanitize.js";
-import { appState, isLatestPrediction, nextPredictionToken } from "./state.js";
+import { apiRequest } from "./api.js?v=4";
+import { renderAttributionBar, renderCounterfactuals, renderProfileContrast } from "./charts.js?v=4";
+import { createEl, formatNumber, formatUsd } from "./sanitize.js?v=4";
+import { appState, isLatestPrediction, nextPredictionToken } from "./state.js?v=4";
 
 const DEFAULT_PROFILE = {
   age: 39,
@@ -22,12 +22,10 @@ export function initSimulatorView(onTrace) {
   const bmiRange = document.getElementById("ins-bmi-range");
   const bmiNum = document.getElementById("ins-bmi");
   const bmiVal = document.getElementById("ins-bmi-val");
-  const childrenEl = document.getElementById("ins-children");
-  const sexEl = document.getElementById("ins-sex");
-  const smokerEl = document.getElementById("ins-smoker");
-  const regionEl = document.getElementById("ins-region");
   const realSelect = document.getElementById("ins-real-select");
   const resetBtn = document.getElementById("ins-reset-btn");
+  const cmpAgeBtn = document.getElementById("ins-cmp-age-btn");
+  const cmpSmokerBtn = document.getElementById("ins-cmp-smoker-btn");
 
   const syncAge = (val) => {
     ageRange.value = val;
@@ -49,6 +47,9 @@ export function initSimulatorView(onTrace) {
     applyProfileToForm(DEFAULT_PROFILE);
     runSimulation(onTrace);
   });
+
+  cmpAgeBtn.addEventListener("click", () => runContrast("age", onTrace));
+  cmpSmokerBtn.addEventListener("click", () => runContrast("smoker", onTrace));
 
   realSelect.addEventListener("change", () => {
     const idx = realSelect.value;
@@ -127,6 +128,37 @@ function readAndValidateForm() {
   };
 }
 
+async function runContrast(mode, onTrace) {
+  const parsed = readAndValidateForm();
+  if (parsed.error) {
+    return;
+  }
+  const base = parsed.payload;
+  const isAge = mode === "age";
+  const profileA = isAge ? { ...base, age: 27 } : { ...base, smoker: "no" };
+  const profileB = isAge ? { ...base, age: 51 } : { ...base, smoker: "yes" };
+  const title = isAge
+    ? "Cross-Sectional Age Q1 (27) vs Q3 (51)"
+    : "Smoking Status Non-Smoker vs Smoker";
+
+  try {
+    const { data, elapsedMs } = await apiRequest(
+      "/api/compare/insurance",
+      {
+        method: "POST",
+        body: JSON.stringify({ profile_a: profileA, profile_b: profileB }),
+      },
+      10000
+    );
+    renderProfileContrast({ ...data, title });
+    onTrace("/api/compare/insurance", { request: { profile_a: profileA, profile_b: profileB }, response: data }, data.latency_ms ?? elapsedMs);
+  } catch (err) {
+    const errBox = document.getElementById("ins-form-error");
+    errBox.textContent = err.message || "Profile comparison failed.";
+    errBox.classList.remove("hidden");
+  }
+}
+
 export async function runSimulation(onTrace) {
   const errBox = document.getElementById("ins-form-error");
   const submitBtn = document.getElementById("ins-submit-btn");
@@ -179,29 +211,19 @@ export async function runSimulation(onTrace) {
 function renderPredictionResult(data) {
   document.getElementById("ins-model-chip").textContent = `Champion: ${data.model}`;
   document.getElementById("ins-cost-big").textContent = formatUsd(data.predicted_annual_cost);
-  document.getElementById("ins-interval-sub").textContent =
-    `80% interval: ${formatUsd(data.interval_80pct.low)} - ${formatUsd(data.interval_80pct.high)} | ${formatUsd(data.monthly_equivalent)}/mo`;
+
+  const deltaSign = data.baseline_delta >= 0 ? "+" : "";
+  document.getElementById("ins-baseline-sub").textContent =
+    `${formatUsd(data.monthly_equivalent)}/mo | OLS Baseline diff: ${deltaSign}${formatUsd(data.baseline_delta)}`;
 
   const riskPill = document.getElementById("ins-risk-pill");
   riskPill.textContent = data.risk_tier;
   riskPill.className = `tier-pill ${String(data.risk_tier).toLowerCase()}`;
 
-  const oodPill = document.getElementById("ins-ood-pill");
-  const cluster = data.phenotype_cluster || {};
-  if (cluster.is_density_outlier) {
-    oodPill.textContent = `OOD Outlier (dist ${formatNumber(cluster.nearest_neighbor_distance, 2)} > ${cluster.dbscan_eps_limit})`;
-    oodPill.classList.remove("hidden");
-  } else {
-    oodPill.textContent = "";
-    oodPill.classList.add("hidden");
-  }
-
   document.getElementById("ins-bmi-cat").textContent = data.bmi_category;
-  document.getElementById("ins-cluster-label").textContent = cluster.label || "--";
-  document.getElementById("ins-latency").textContent =
-    `${formatNumber(data.latency_ms, 1)} ms | d=${formatNumber(cluster.nearest_neighbor_distance, 2)}`;
+  document.getElementById("ins-baseline-val").textContent = formatUsd(data.baseline_annual_cost);
+  document.getElementById("ins-latency").textContent = `${formatNumber(data.latency_ms, 1)} ms`;
 
-  renderIntervalBar(data.interval_80pct.low, data.predicted_annual_cost, data.interval_80pct.high);
   renderAttributionBar(data.feature_weights);
   renderCounterfactuals(data.counterfactuals);
 }

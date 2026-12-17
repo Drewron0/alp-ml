@@ -13,7 +13,7 @@ from src.features.insurance_features import (
     bmi_category,
     compute_insurance_counterfactuals,
 )
-from src.models.quantile_guard import format_prediction_interval
+from src.models.predictor import HealthCostService
 from src.validation.insurance_validator import (
     DataValidationError,
     validate_inference_dataframe,
@@ -138,16 +138,11 @@ def test_training_validator_dedup_minimum_rows_and_constant_target():
     assert len(clean_df) == len(rows) - rep.duplicate_rows_removed
 
 
-# Suite B: Zero-leakage, quantile crossing sweep, and immutability
+# Suite B: Zero-leakage, boundary sweep finite positivity, and immutability
 
-def test_quantile_crossing_grid_and_clamp_invariant():
-    crossed = format_prediction_interval(45000.0, 30000.0, 20000.0)
-    assert crossed.clamped_or_reordered is True
-    assert 0.0 < crossed.low <= crossed.point <= crossed.high
-
+def test_champion_grid_predictions_all_finite_nonnegative():
     reg = joblib.load(PATHS.insurance_model_dir / "champion_regressor.joblib")
-    q10 = joblib.load(PATHS.insurance_model_dir / "quantile_p10.joblib")
-    q90 = joblib.load(PATHS.insurance_model_dir / "quantile_p90.joblib")
+    svc = HealthCostService()
 
     grid = list(itertools.product(
         [18, 35, 64, 95],
@@ -159,13 +154,13 @@ def test_quantile_crossing_grid_and_clamp_invariant():
     ))
     df_grid = pd.DataFrame(grid, columns=list(INSURANCE_RAW_COLUMNS))
     pts = reg.predict(df_grid)
-    los = q10.predict(df_grid)
-    his = q90.predict(df_grid)
+    assert np.all(np.isfinite(pts))
 
-    for lo, pt, hi in zip(los, pts, his):
-        iv = format_prediction_interval(lo, pt, hi)
-        assert np.isfinite(iv.low) and np.isfinite(iv.point) and np.isfinite(iv.high)
-        assert 0.0 < iv.low <= iv.point <= iv.high
+    # Service boundary output never surfaces negative billing estimates even on extreme extrapolation
+    for row in df_grid.iloc[[0, 1, 24, 30, -1]].to_dict(orient="records"):
+        res = svc.predict_profile(row)
+        assert np.isfinite(res["predicted_annual_cost"])
+        assert res["predicted_annual_cost"] >= 0.0
 
 
 def test_scaler_isolation_and_dataframe_immutability():

@@ -15,7 +15,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
-from src.api.schemas import InsuranceRequest, PhishingRequest, StudentRequest
+from src.api.schemas import CompareProfilesRequest, InsuranceRequest, PhishingRequest, StudentRequest
 from src.api.telemetry import telemetry
 from src.common.logging_config import configure_logging
 from src.common.mlflow_utils import get_mlops_summary
@@ -121,6 +121,8 @@ async def security_and_payload_guard(request: Request, call_next) -> Response:
             return StrictJSONResponse({"detail": "Invalid Content-Length header."}, status_code=400)
     response = await call_next(request)
     response.headers["X-Content-Type-Options"] = "nosniff"
+    if request.url.path == "/" or request.url.path.startswith("/static/"):
+        response.headers["Cache-Control"] = "no-store, max-age=0"
     return response
 
 
@@ -212,9 +214,23 @@ def predict_insurance(req: InsuranceRequest) -> dict[str, Any]:
         "insurance",
         latency_ms,
         result["risk_tier"],
-        flagged=(result["risk_tier"] == "CRITICAL" or result["phenotype_cluster"]["is_density_outlier"]),
+        flagged=(result["risk_tier"] == "CRITICAL"),
     )
     result["latency_ms"] = latency_ms
+    return result
+
+
+@app.post("/api/compare/insurance")
+def compare_insurance_profiles(req: CompareProfilesRequest) -> dict[str, Any]:
+    t0 = time.perf_counter()
+    try:
+        result = health_service.compare_profiles(req.profile_a.model_dump(), req.profile_b.model_dump())
+    except ModelNotReadyError as exc:
+        raise HTTPException(status_code=503, detail=str(exc)) from exc
+    except DataValidationError as exc:
+        raise HTTPException(status_code=422, detail=exc.report.to_dict()) from exc
+
+    result["latency_ms"] = round((time.perf_counter() - t0) * 1000.0, 2)
     return result
 
 

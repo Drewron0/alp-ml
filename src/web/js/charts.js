@@ -1,29 +1,8 @@
-// Safe visual components for quantile interval bar, attribution share, and counterfactuals
+// Safe visual components for feature attribution share, A/B profile comparison, and counterfactuals
 
 import { clearNode, createEl, formatNumber, formatUsd } from "./sanitize.js";
 
 const ATTR_PALETTE = ["#0B5C55", "#1E6F68", "#4B8B84", "#84A9A4", "#B7C9C6", "#D4D7D2"];
-
-export function renderIntervalBar(low, point, high) {
-  const band = document.getElementById("ins-interval-band");
-  const marker = document.getElementById("ins-interval-marker");
-  const p10El = document.getElementById("ins-p10-label");
-  const ptEl = document.getElementById("ins-point-label");
-  const p90El = document.getElementById("ins-p90-label");
-
-  const spanMax = Math.max(high * 1.1, point * 1.1, 65000);
-  const leftPct = Math.max(0, Math.min(100, (low / spanMax) * 100));
-  const rightPct = Math.max(leftPct, Math.min(100, (high / spanMax) * 100));
-  const ptPct = Math.max(leftPct, Math.min(rightPct, (point / spanMax) * 100));
-
-  band.style.left = `${leftPct.toFixed(1)}%`;
-  band.style.width = `${Math.max(2, rightPct - leftPct).toFixed(1)}%`;
-  marker.style.left = `calc(${ptPct.toFixed(1)}% - 2px)`;
-
-  p10El.textContent = `P10: ${formatUsd(low)}`;
-  ptEl.textContent = `Point: ${formatUsd(point)}`;
-  p90El.textContent = `P90: ${formatUsd(high)}`;
-}
 
 export function renderAttributionBar(weights) {
   const bar = document.getElementById("ins-attribution-bar");
@@ -58,12 +37,35 @@ export function renderAttributionBar(weights) {
   });
 }
 
+export function renderProfileContrast(contrast) {
+  const container = document.getElementById("ins-compare-result");
+  clearNode(container);
+  if (!contrast) {
+    return;
+  }
+  const card = createEl("div", "cf-card");
+  const left = createEl("div");
+  left.appendChild(createEl("div", "cf-title", contrast.title));
+  left.appendChild(
+    createEl("div", "cf-change mono", `${formatUsd(contrast.cost_a)} vs ${formatUsd(contrast.cost_b)}/yr`)
+  );
+
+  const right = createEl("div", "cf-delta tabular");
+  const sign = contrast.delta_b_minus_a >= 0 ? "+" : "";
+  right.appendChild(createEl("div", "", `${sign}${formatUsd(contrast.delta_b_minus_a)}/yr`));
+  right.appendChild(createEl("div", "micro-note", `${sign}${formatNumber(contrast.pct_change, 1)}% associative difference`));
+
+  card.appendChild(left);
+  card.appendChild(right);
+  container.appendChild(card);
+}
+
 export function renderCounterfactuals(scenarios) {
   const container = document.getElementById("ins-counterfactuals");
   clearNode(container);
 
   if (!Array.isArray(scenarios) || scenarios.length === 0) {
-    container.appendChild(createEl("p", "micro-note", "No counterfactual comparison available."));
+    container.appendChild(createEl("p", "micro-note", "No profile shift scenarios available."));
     return;
   }
 
@@ -74,8 +76,8 @@ export function renderCounterfactuals(scenarios) {
     left.appendChild(createEl("div", "cf-change mono", `${sc.change} -> est. ${formatUsd(sc.projected_cost)}/yr`));
 
     const right = createEl("div", "cf-delta tabular");
-    const isShield = sc.id === "preventive_protection_buffer";
-    const prefix = isShield ? "Protected: +" : "-";
+    const isContrast = sc.id === "preventive_protection_buffer";
+    const prefix = isContrast ? "Delta: +" : "-";
     right.appendChild(createEl("div", "", `${prefix}${formatUsd(sc.annual_savings)}/yr`));
     right.appendChild(createEl("div", "micro-note", `${formatNumber(sc.reduction_pct, 1)}% difference`));
 

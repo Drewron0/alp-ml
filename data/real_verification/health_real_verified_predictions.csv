@@ -1,17 +1,17 @@
-source,location,cdc_stratification,cdc_obesity_or_activity_pct,age,sex,bmi,children,smoker,region,pred_annual_charges,pred_p10,pred_p90,is_density_outlier
-CDC_BRFSS_2020_AL,Alabama,"Income: $15,000 - $24,999",41.6,39,male,21.5,2,no,southeast,7671.87,6396.62,9611.55,False
-CDC_BRFSS_2020_AL,Alabama,"Income: $15,000 - $24,999",41.6,39,male,21.5,2,yes,southeast,18588.98,14315.13,18588.98,False
-CDC_BRFSS_2020_AL,Alabama,Age (years): 25 - 34,37.5,30,male,21.5,2,no,southeast,5765.23,4343.0,7441.05,False
-CDC_BRFSS_2020_AL,Alabama,Age (years): 25 - 34,37.5,30,male,21.5,2,yes,southeast,16688.19,13641.85,16688.19,False
-CDC_BRFSS_2020_AL,Alabama,Age (years): 45 - 54,48.0,46,male,21.5,2,no,southeast,9619.14,8218.16,12194.4,False
-CDC_BRFSS_2020_AL,Alabama,Age (years): 45 - 54,48.0,46,male,21.5,2,yes,southeast,20531.7,17704.44,24164.09,False
-CDC_BRFSS_2020_AL,Alabama,Age (years): 55 - 64,42.0,58,male,21.5,0,no,southeast,12286.52,11188.09,16742.58,False
-CDC_BRFSS_2020_AL,Alabama,Age (years): 55 - 64,42.0,58,male,21.5,0,yes,southeast,23191.29,19143.45,27879.4,False
-CDC_BRFSS_2020_AL,Alabama,Sex: Female,40.3,39,female,21.5,2,no,southeast,8349.55,6916.43,9710.97,False
-CDC_BRFSS_2020_AL,Alabama,Sex: Female,40.3,39,female,21.5,2,yes,southeast,19266.66,10652.59,19266.66,False
-CDC_BRFSS_2020_AZ,Arizona,"Income: $15,000 - $24,999",33.8,39,male,21.5,2,no,southwest,7147.86,6329.38,8795.06,False
-CDC_BRFSS_2020_AZ,Arizona,"Income: $15,000 - $24,999",33.8,39,male,21.5,2,yes,southwest,18064.97,13915.56,18064.97,False
-CDC_BRFSS_2020_AZ,Arizona,Age (years): 25 - 34,32.4,30,male,21.5,2,no,southwest,5241.21,4229.08,6677.17,False
-CDC_BRFSS_2020_AZ,Arizona,Age (years): 25 - 34,32.4,30,male,21.5,2,yes,southwest,16164.17,13769.15,16253.2,False
-CDC_BRFSS_2020_AZ,Arizona,Age (years): 45 - 54,37.1,46,male,21.5,2,no,southwest,9095.13,8210.15,11273.39,False
-CDC_BRFSS_2020_AZ,Arizona,Age (years): 45 - 54,37.1,46,male,21.5,2,yes,southwest,20007.69,17206.36,23813.67,False
+source,location,cdc_stratification,cdc_obesity_or_activity_pct,age,sex,bmi,children,smoker,region,pred_annual_charges
+CDC_BRFSS_2020_AL,Alabama,"Income: $15,000 - $24,999",41.6,39,male,21.5,2,no,southeast,7265.68
+CDC_BRFSS_2020_AL,Alabama,"Income: $15,000 - $24,999",41.6,39,male,21.5,2,yes,southeast,17940.3
+CDC_BRFSS_2020_AL,Alabama,Age (years): 25 - 34,37.5,30,male,21.5,2,no,southeast,5281.08
+CDC_BRFSS_2020_AL,Alabama,Age (years): 25 - 34,37.5,30,male,21.5,2,yes,southeast,15955.69
+CDC_BRFSS_2020_AL,Alabama,Age (years): 45 - 54,48.0,46,male,21.5,2,no,southeast,9167.2
+CDC_BRFSS_2020_AL,Alabama,Age (years): 45 - 54,48.0,46,male,21.5,2,yes,southeast,19841.81
+CDC_BRFSS_2020_AL,Alabama,Age (years): 55 - 64,42.0,58,male,21.5,0,no,southeast,11994.3
+CDC_BRFSS_2020_AL,Alabama,Age (years): 55 - 64,42.0,58,male,21.5,0,yes,southeast,22668.92
+CDC_BRFSS_2020_AL,Alabama,Sex: Female,40.3,39,female,21.5,2,no,southeast,7884.5
+CDC_BRFSS_2020_AL,Alabama,Sex: Female,40.3,39,female,21.5,2,yes,southeast,18559.11
+CDC_BRFSS_2020_AZ,Arizona,"Income: $15,000 - $24,999",33.8,39,male,21.5,2,no,southwest,6986.77
+CDC_BRFSS_2020_AZ,Arizona,"Income: $15,000 - $24,999",33.8,39,male,21.5,2,yes,southwest,17661.38
+CDC_BRFSS_2020_AZ,Arizona,Age (years): 25 - 34,32.4,30,male,21.5,2,no,southwest,5002.16
+CDC_BRFSS_2020_AZ,Arizona,Age (years): 25 - 34,32.4,30,male,21.5,2,yes,southwest,15676.77
+CDC_BRFSS_2020_AZ,Arizona,Age (years): 45 - 54,37.1,46,male,21.5,2,no,southwest,8888.28
+CDC_BRFSS_2020_AZ,Arizona,Age (years): 45 - 54,37.1,46,male,21.5,2,yes,southwest,19562.89

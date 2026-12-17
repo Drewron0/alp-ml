@@ -27,7 +27,7 @@ def test_health_mlops_and_real_samples_endpoints():
     r2 = client.get("/api/mlops/summary")
     assert r2.status_code == 200
     m = json.loads(r2.text, parse_constant=_reject_non_finite)
-    assert len(m["model_cards"]["insurance"]["leaderboard"]) == 9
+    assert len(m["model_cards"]["insurance"]["leaderboard"]) == 4
     assert m["mlflow"]["status"] in ("ok", "degraded")
 
     r3 = client.get("/api/real-samples")
@@ -37,23 +37,26 @@ def test_health_mlops_and_real_samples_endpoints():
     assert rs["verification_summary"]["health"]["monotonic_check_passed"] is True
 
 
-def test_insurance_predict_api_invariants_and_ood():
+def test_insurance_predict_and_compare_api_invariants():
     r = client.post("/api/predict/insurance", json={
         "age": 42, "sex": "female", "bmi": 34.5, "children": 1, "smoker": "yes", "region": "southeast",
     })
     assert r.status_code == 200
     data = json.loads(r.text, parse_constant=_reject_non_finite)
     assert data["predicted_annual_cost"] > 20000
-    assert 0 < data["interval_80pct"]["low"] <= data["predicted_annual_cost"] <= data["interval_80pct"]["high"]
+    assert data["baseline_model"] == "OLS_LinearRegression"
+    assert data["baseline_annual_cost"] > 0
     assert "van Geloven" in data["disclaimer"]
     assert len(data["counterfactuals"]) >= 1
 
-    # Extreme profile triggers OOD density flag cleanly
-    r_ood = client.post("/api/predict/insurance", json={
-        "age": 99, "sex": "male", "bmi": 64.0, "children": 12, "smoker": "yes", "region": "northeast",
+    r_cmp = client.post("/api/compare/insurance", json={
+        "profile_a": {"age": 27, "sex": "female", "bmi": 28.0, "children": 1, "smoker": "no", "region": "southeast"},
+        "profile_b": {"age": 51, "sex": "female", "bmi": 28.0, "children": 1, "smoker": "no", "region": "southeast"},
     })
-    assert r_ood.status_code == 200
-    assert r_ood.json()["phenotype_cluster"]["is_density_outlier"] is True
+    assert r_cmp.status_code == 200
+    cmp_data = json.loads(r_cmp.text, parse_constant=_reject_non_finite)
+    assert cmp_data["delta_b_minus_a"] > 2000.0
+    assert "van Geloven" in cmp_data["disclaimer"]
 
 
 def test_api_contract_validation_errors_and_security():
@@ -100,7 +103,7 @@ def test_concurrent_prediction_burst_thread_safety():
         res = client.post("/api/predict/insurance", json=payload)
         assert res.status_code == 200
         d = res.json()
-        assert d["interval_80pct"]["low"] <= d["predicted_annual_cost"] <= d["interval_80pct"]["high"]
+        assert d["predicted_annual_cost"] > 0
         return is_high, d["predicted_annual_cost"], d["input_echo"]
 
     with ThreadPoolExecutor(max_workers=8) as pool:

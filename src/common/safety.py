@@ -67,33 +67,13 @@ def check_no_nan_inf(
     )
 
 
-def check_quantile_calibration(
-    name: str,
-    y_true: np.ndarray,
-    lower_bounds: np.ndarray,
-    upper_bounds: np.ndarray,
-    min_coverage: float = 0.75,
-    max_coverage: float = 0.85,
-) -> tuple[GateResult, float]:
-    """Verify empirical coverage of nominal 80% interval falls within binomial 95% bounds."""
-    yt = np.asarray(y_true, dtype=float)
-    lo = np.asarray(lower_bounds, dtype=float)
-    hi = np.asarray(upper_bounds, dtype=float)
-    if yt.size == 0 or not (np.all(np.isfinite(lo)) and np.all(np.isfinite(hi))):
-        return GateResult(name=name, passed=False, detail="Non-finite quantile bounds."), 0.0
-    coverage = float(np.mean((yt >= lo) & (yt <= hi)))
-    passed = bool(min_coverage <= coverage <= max_coverage)
-    detail = f"empirical_coverage={coverage * 100.0:.1f}% (allowed={min_coverage * 100:.0f}%-{max_coverage * 100:.0f}%)"
-    return GateResult(name=name, passed=passed, detail=detail), coverage
-
-
 def regression_subgroup_audit(
     df_meta: pd.DataFrame,
     group_col: str,
     y_true: np.ndarray,
     y_pred: np.ndarray,
 ) -> list[dict[str, Any]]:
-    """Compute finite MAE, RMSE, and mean residual bias across demographic slices."""
+    """Compute finite MAE, RMSE, mean bias, and max absolute error across subgroup slices."""
     rows: list[dict[str, Any]] = []
     if df_meta.empty or group_col not in df_meta.columns:
         return rows
@@ -107,14 +87,17 @@ def regression_subgroup_audit(
         yt = y_true_arr[pos]
         yp = y_pred_arr[pos]
         err = yp - yt
-        mae = float(np.mean(np.abs(err)))
+        abs_err = np.abs(err)
+        mae = float(np.mean(abs_err))
         rmse = float(np.sqrt(np.mean(err ** 2)))
         bias = float(np.mean(err))
+        max_abs = float(np.max(abs_err))
         rows.append({
             "group": str(grp),
             "count": int(pos.size),
             "mae": round(mae if math.isfinite(mae) else 0.0, 3),
             "rmse": round(rmse if math.isfinite(rmse) else 0.0, 3),
             "mean_bias": round(bias if math.isfinite(bias) else 0.0, 3),
+            "max_abs_err": round(max_abs if math.isfinite(max_abs) else 0.0, 3),
         })
     return rows

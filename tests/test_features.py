@@ -20,9 +20,12 @@ def test_insurance_feature_engineer_interaction():
         {"age": 25, "sex": "female", "bmi": 22.0, "children": 0, "smoker": "no", "region": "northwest"},
     ])[INSURANCE_RAW_COLUMNS]
     out = InsuranceFeatureEngineer().fit_transform(df)
-    assert out.loc[0, "smoker_x_obese"] == 1.0
-    assert out.loc[1, "smoker_x_obese"] == 0.0
+    assert out.loc[0, "is_smoker"] == 1.0
+    assert out.loc[1, "is_smoker"] == 0.0
+    assert out.loc[0, "age_sq"] == pytest.approx(1600.0)
+    assert out.loc[0, "bmi_sq"] == pytest.approx(1156.0)
     assert out.loc[0, "smoker_x_bmi"] == pytest.approx(34.0)
+    assert out.loc[1, "smoker_x_bmi"] == pytest.approx(0.0)
     assert bmi_category(34.0).startswith("Obese")
     assert bmi_category(22.0) == "Normal"
 

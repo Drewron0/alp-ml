@@ -16,7 +16,6 @@ if str(REPO_ROOT) not in sys.path:
 from src.config import INSURANCE_RAW_COLUMNS, PATHS
 from src.features.phishing_extractor import PROD_URL_DOM_FEATURES, URL_DEALIASED_FEATURES
 from src.features.student_features import STUDENT_RAW_FEATURES
-from src.models.quantile_guard import format_prediction_interval
 from src.validation.insurance_validator import validate_inference_dataframe
 
 DATA_DIR = PATHS.real_verification_dir
@@ -28,21 +27,10 @@ def verify_health_real() -> dict:
     df = pd.read_csv(PATHS.health_real_profiles_csv)
     X_clean, _ = validate_inference_dataframe(df[list(INSURANCE_RAW_COLUMNS)], allow_extra_columns=False)
     reg = joblib.load(PATHS.insurance_model_dir / "champion_regressor.joblib")
-    q10 = joblib.load(PATHS.insurance_model_dir / "quantile_p10.joblib")
-    q90 = joblib.load(PATHS.insurance_model_dir / "quantile_p90.joblib")
-    cluster_bundle = joblib.load(PATHS.insurance_model_dir / "phenotype_clusterer.joblib")
 
-    preds = reg.predict(X_clean)
-    p10 = q10.predict(X_clean)
-    p90 = q90.predict(X_clean)
-    intervals = [format_prediction_interval(lo, pt, hi) for lo, pt, hi in zip(p10, preds, p90)]
-    outliers = [cluster_bundle.assess_profile(X_clean.iloc[[idx]])["is_density_outlier"] for idx in range(len(X_clean))]
-
+    preds = np.maximum(0.0, np.asarray(reg.predict(X_clean), dtype=float))
     df_out = df.copy()
-    df_out["pred_annual_charges"] = [iv.point for iv in intervals]
-    df_out["pred_p10"] = [iv.low for iv in intervals]
-    df_out["pred_p90"] = [iv.high for iv in intervals]
-    df_out["is_density_outlier"] = outliers
+    df_out["pred_annual_charges"] = np.round(preds, 2)
 
     smoker_mean = float(df_out[df_out["smoker"] == "yes"]["pred_annual_charges"].mean())
     nonsmoker_mean = float(df_out[df_out["smoker"] == "no"]["pred_annual_charges"].mean())
@@ -54,7 +42,6 @@ def verify_health_real() -> dict:
         "nonsmoker_mean_pred": round(nonsmoker_mean, 2),
         "smoker_mean_pred": round(smoker_mean, 2),
         "smoker_multiplier": round(smoker_mean / max(1.0, nonsmoker_mean), 2),
-        "density_outliers_flagged": int(sum(outliers)),
         "monotonic_check_passed": bool(smoker_mean > nonsmoker_mean * 2.0),
     }
 

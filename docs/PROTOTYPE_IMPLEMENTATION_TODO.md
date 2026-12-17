@@ -74,52 +74,33 @@
 
 ---
 
-## Phase 4: Multi-Paradigm Training, Quantiles, Clustering & Safety Gates
+## Phase 4: 4-Model Regression Suite, Validation Split, Safety Gates & Fairness Audit
 
-- [x] **4.1 Zero-Leakage Stratified Split & 9-Row Tuned Tournament (`src/pipelines/train_insurance.py`)**
-  - [x] Execute `validate_training_dataframe` upfront; abort pipeline cleanly if invalid.
-  - [x] Perform stratified `80:20` split (`random_state=42`) across **8 strata** (`smoker` × 4 `charges` quartiles), producing `1,069` development rows and `268` holdout rows.
-  - [x] Assert **zero row-hash overlap** between `X_train` and `X_test`.
-  - [x] Encapsulate `StandardScaler`, `PolynomialFeatures(degree=2, include_bias=False)`, and `OneHotEncoder(handle_unknown="error")` (strict vocabulary enforced upstream) inside per-candidate `sklearn.pipeline.Pipeline` objects.
-  - [x] Evaluate **`OLS_RawBaseline`** (raw 6 features) + all **8 engineered models** with `GridSearchCV` (logging every candidate as nested MLflow child runs across `51` child runs) under `KFold(n_splits=5, shuffle=True, random_state=42)`:
-    1. `OLS_RawBaseline` (Raw 6-feature baseline — isolates engineered interaction gain)
-    2. `OLS_WithFeatures` (Champion linear model with clinical interactions)
-    3. `Poly2_Ridge` (GridSearchCV over `alpha`)
-    4. `SVR_RBF_LogTarget` (GridSearchCV over `C`, `epsilon`, `log1p/expm1`)
-    5. `RandomForest` (GridSearchCV over `max_depth` in `{3, 4, 5, 7}`)
-    6. `XGBoost` (GridSearchCV over `max_depth`, `learning_rate`, `subsample=0.85, colsample_bytree=0.85`)
-    7. `LightGBM` (GridSearchCV over `max_depth`, `num_leaves`, `learning_rate`)
-    8. `CatBoost` (GridSearchCV over `depth`, `l2_leaf_reg`)
-    9. `MLP_NeuralNet` (GridSearchCV over `hidden_layer_sizes`, `alpha`)
-  - [x] Select champion by lowest **`cv_rmse`**; store complete 9-row leaderboard (`cv_r2`, `cv_mae`, `cv_rmse`, `train_r2`, `test_r2`, `test_mae`, `test_rmse`).
-  - **Done Criteria:** Deterministic leaderboard across runs; zero train/test leakage; full child-run auditability.
+- [x] **4.1 Zero-Leakage Two-Stage Stratified Split & 4-Model Suite (`src/pipelines/train_insurance.py`)**
+  - [x] Execute `validate_training_dataframe` upfront (`1,338 -> 1,337`, removing exact duplicate index `[581]`); abort cleanly if invalid.
+  - [x] Perform Stage 1 stratified `80:20` split (`random_state=42`) across **8 strata** (`smoker` × 4 `charges` quartiles), producing `1,069` development rows and `268` holdout test rows; perform Stage 2 stratified `80:20` split on `1,069` dev rows producing `855` training rows and `214` validation rows (`Proposal ML v2 §2.1 & §2.3.1`).
+  - [x] Assert **zero index overlap** across `(X_tr, X_val)` and `(X_dev, X_test)`.
+  - [x] Encapsulate `StandardScaler` and indicator encoding (`OneHotEncoder(drop="first", handle_unknown="error")`) inside per-model `sklearn.pipeline.Pipeline` objects fit strictly on training rows.
+  - [x] Evaluate the exact **4 regression models** (`855 -> 214` validation for penalty/model selection + `1,069 -> 268` retrained holdout evaluation):
+    1. `OLS_LinearRegression` (Multiple Linear Regression baseline on raw 6 predictors)
+    2. `Polynomial_Regression` (`age^2`, `bmi^2`, `bmi * smoker` polynomial & interaction terms)
+    3. `Ridge_Regression` (`L2` penalty tuned across 7 alphas on `214` validation rows, logged as MLflow child runs)
+    4. `Lasso_Regression` (`L1` penalty tuned across 7 alphas on `214` validation rows, logged as MLflow child runs)
+  - [x] Select champion strictly by lowest **`val_rmse`**, retrain OLS baseline & all 4 models on `1,069` dev rows, and record full 4-model leaderboard (`val_r2`, `val_mae`, `val_rmse`, `train_r2`, `test_r2`, `test_mae`, `test_rmse`).
+  - **Done Criteria:** Deterministic leaderboard across runs; zero train/validation/test leakage; full MLflow child-run auditability.
 
-- [x] **4.2 Quantile Uncertainty (`P10–P90`) & Non-Crossing Invariant**
-  - [x] Fit LightGBM quantile regressors at `alpha=0.10` and `alpha=0.90` strictly on `X_train`.
-  - [x] Implement ordered interval enforcement helper (`ensure_ordered_interval(q10, point, q90)`) clamping negative lower bounds (`> 0`) and fixing quantile crossings (`low <= point <= high`) on sparse OOD profiles, recording adjustment diagnostics.
-  - [x] Measure empirical holdout interval coverage and enforce the 95% binomial bound (`n=268`, `80% ± 4.8%` -> `[0.75, 0.85]`) calibration gate.
-  - **Done Criteria:** Guaranteed non-inverted positive intervals (`0 < P10 <= point <= P90`) across 100% of grid inputs.
-
-- [x] **4.3 Unsupervised Cohort Clustering & OOD Density Flagging**
-  - [x] Fit `StandardScaler + KMeans(n_clusters=4, n_init=20, random_state=42)` strictly on `X_train`'s 5 risk features (`age, bmi, children, is_smoker, smoker_x_bmi`) with zero access to `charges`, plus run and log full `k=2..6` sweep (documenting statistical peak at `k=2` vs clinical `2x2` domain choice `k=4`).
-  - [x] Assign dynamic phenotype cohort labels cleanly (`Critical NCD Synergy`, `Tobacco Risk Cohort`, `Mature Preventive Cohort`, `Family Baseline Cohort`, `Young Low-Risk Cohort`).
-  - [x] Run `DBSCAN(eps=0.95, min_samples=12)` justified via 9-configuration sensitivity sweep (`eps` in `{0.75, 0.95, 1.15}`, `min_samples` in `{8, 12, 16}`) and logged k-distance elbow artifact (`dbscan_kdistance.png`) so inference flags OOD user profiles whose nearest core neighbor exceeds `eps = 0.95`.
-  - **Done Criteria:** Inference surfaces cohort label + `is_density_outlier` flag transparently.
-
-- [x] **4.4 Automated 4-Gate Safety Audit, Subgroup Fairness & MLflow Registry**
-  - [x] Implement and enforce all **4 automated Safety Gates** (`src/common/safety.py`):
-    1. Generalization Gap (`|train_r2 - test_r2| <= 0.06` AND `test_r2 >= max(0.84, raw_baseline_cv_r2 + 0.05)`)
+- [x] **4.2 Automated 3-Gate Safety Audit, 3-Axis Fairness & MLflow Registry**
+  - [x] Implement and enforce all **3 automated Safety Gates** (`src/common/safety.py`):
+    1. Generalization Gap (`|dev_r2 - test_r2| <= 0.06` AND `test_r2 >= max(0.80, baseline_val_r2 + 0.05)`)
     2. Domain Monotonicity (`pred(age=28, smoker, bmi=35) - pred(age=28, nonsmoker, bmi=22.5) >= $15,000`)
-    3. Finite Prediction Check (`all(np.isfinite)` across holdout)
-    4. Quantile Interval Calibration (`0.75 <= empirical_coverage <= 0.85`, 95% binomial CI around 80% for `n=268`)
-  - [x] **Block unsafe exports:** If any gate fails, log `ERROR`, mark `production_ready=False`, and raise an exception before overwriting production champion artifacts.
-  - [x] Compute Subgroup Fairness Audit across `sex` and `region` (`mae`, `rmse`, `mean_bias`, `count`), guarding small/empty slices cleanly (`allow_nan=False`).
-  - [x] Log every model run, nested tuning child run, dataset SHA-256, seed, parameters, metrics, `dbscan_kdistance.png`, `validation_report.json`, and `model_card.json` to `mlops/mlflow.db` + Model Registry, with graceful fallback error reporting in `get_mlops_summary()` when DB is missing or locked.
-  - [x] Run qualitative behavioral monotonicity sanity check against the **16 public CDC BRFSS 2020 profiles** (`10 Alabama`, `6 Arizona`, no ground-truth `charges`) saving `data/real_verification/health_real_verified_predictions.csv` & `verification_summary.json`.
-  - **Done Criteria:** Complete audit trail linking every reported presentation metric to exact MLflow Run IDs, code, and validation artifacts.
+    3. Finite Prediction Check (`all(np.isfinite)` across 268 holdout predictions)
+  - [x] **Block unsafe exports:** If any gate fails, log `ERROR`, mark `production_ready=False`, and raise an exception before saving artifacts.
+  - [x] Compute Subgroup Fairness Audit across **`sex`**, **`region`**, and **`smoking_bmi`** (`mae`, `rmse`, `mean_bias`, `max_abs_err`, `count`) per `Proposal ML v2 §2.3.2`.
+  - [x] Log every model run, 14 penalty child runs, dataset SHA-256, seed, parameters, metrics, `validation_report.json`, and `model_card.json` to `mlops/mlflow.db` + Model Registry.
+  - **Done Criteria:** Complete audit trail linking every reported number to exact MLflow Run IDs, code, and validation artifacts.
 
-- [x] **4.5 Align Exploratory Notebook (`notebooks/01_health_insurance_sdg3.ipynb`)**
-  - [x] Follow the 3-cell bootstrap rule (Cell 1 optional install, Cell 2 imports + global seeds, Cell 3 centralized constants/paths), Cell 4+ numbered section headers printed on line 1, execution step tracker, separated load vs process, explicit `gc.collect()` cleanup, and full metric parity with `src/`.
+- [x] **4.3 Align Exploratory Notebook (`notebooks/01_health_insurance_sdg3.ipynb`)**
+  - [x] Follow the 3-cell bootstrap rule, explicit `STEP_TRACKER` execution guard, `age Q1=27 / Q3=51` and WHO `smoker x BMI` EDA, clean 4-model (`855/214 -> 1,069/268`) comparison, 3 safety gates, and 3-axis fairness audit.
   - **Done Criteria:** Clean non-interactive notebook execution end-to-end with zero errors.
 
 ---

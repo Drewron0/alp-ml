@@ -3,11 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>HealthCost Guard — MLOps Medical Expenditure Estimator</title>
+  <title>HealthCost Guard — 4-Model Regression &amp; MLOps Studio</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/static/styles.css" />
+  <link rel="stylesheet" href="/static/styles.css?v=4" />
 </head>
 <body>
   <header class="topbar">
@@ -23,7 +23,7 @@
     <div class="topbar-right">
       <div class="status-pill" id="api-status-pill" role="status" aria-live="polite">
         <span class="status-led" aria-hidden="true"></span>
-        <span id="api-status-text">Checking MLOps gates</span>
+        <span id="api-status-text">Checking safety gates</span>
       </div>
       <button type="button" class="btn-outline touch-target" id="toggle-trace-btn" aria-expanded="false" aria-controls="trace-drawer">
         <span class="mono-tag">Trace</span>
@@ -49,7 +49,7 @@
           </div>
           <h1 id="sim-heading">HealthCost Guard</h1>
           <p class="ws-lead">
-            MLOps medical cost estimator modeling non-linear smoking and WHO BMI synergy across eight regression paradigms, with 80% quantile prediction intervals and phenotype risk clustering.
+            Medical expenditure estimator comparing Multiple Linear Regression, Polynomial (age^2, bmi^2, bmi * smoker), Ridge, and Lasso regression on 1,337 deduplicated U.S. profiles, tracked via MLflow.
           </p>
         </div>
       </div>
@@ -61,7 +61,7 @@
           <div class="section-bar">
             <h2 id="inputs-heading">Profile Inputs</h2>
             <div class="sample-loader">
-              <label for="ins-real-select" class="sr-only">Load CDC BRFSS 2020 cohort profile</label>
+              <label for="ins-real-select" class="sr-only">Load CDC BRFSS 2020 reference profile</label>
               <select id="ins-real-select" class="select-compact touch-target">
                 <option value="">Load CDC BRFSS 2020 profile...</option>
               </select>
@@ -132,10 +132,15 @@
               <button type="submit" id="ins-submit-btn" class="btn-primary touch-target">Calculate Health Cost</button>
               <button type="button" id="ins-reset-btn" class="btn-ghost touch-target">Reset Profile</button>
             </div>
+
+            <div class="form-actions">
+              <button type="button" id="ins-cmp-age-btn" class="btn-outline touch-target">Compare Age 27 vs 51 (Q1 vs Q3)</button>
+              <button type="button" id="ins-cmp-smoker-btn" class="btn-outline touch-target">Compare Smoker No vs Yes</button>
+            </div>
           </form>
 
           <div class="disclaimer-box" id="ins-disclaimer" role="note">
-            <strong>Methodological Scope:</strong> Forecast intervals and counterfactual reductions represent historical observational associations, not causal clinical guarantees or insurance underwriting quotes (van Geloven et al., 2020).
+            <strong>Methodological Scope:</strong> Forecast differences represent historical statistical associations across U.S. cross-sectional records, not longitudinal aging trajectories, causal savings, or insurance underwriting quotes (van Geloven et al., 2020).
           </div>
         </section>
 
@@ -146,23 +151,10 @@
             <div>
               <span class="kpi-caption">Estimated Annual Medical Expenditure</span>
               <div class="kpi-big tabular" id="ins-cost-big">--</div>
-              <div class="kpi-sub tabular" id="ins-interval-sub">80% quantile interval: awaiting calculation</div>
+              <div class="kpi-sub tabular" id="ins-baseline-sub">Awaiting calculation</div>
             </div>
             <div class="badge-stack">
               <span class="tier-pill neutral" id="ins-risk-pill">STANDBY</span>
-              <span class="ood-pill hidden" id="ins-ood-pill"></span>
-            </div>
-          </div>
-
-          <div class="interval-bar-wrap" aria-hidden="true">
-            <div class="interval-track">
-              <div class="interval-band" id="ins-interval-band"></div>
-              <div class="interval-marker" id="ins-interval-marker"></div>
-            </div>
-            <div class="interval-labels tabular">
-              <span id="ins-p10-label">P10: --</span>
-              <span id="ins-point-label">Point: --</span>
-              <span id="ins-p90-label">P90: --</span>
             </div>
           </div>
 
@@ -172,11 +164,11 @@
               <span class="spec-v" id="ins-bmi-cat">--</span>
             </div>
             <div class="spec-cell">
-              <span class="spec-k">K-Means Risk Cohort</span>
-              <span class="spec-v" id="ins-cluster-label">--</span>
+              <span class="spec-k">OLS Linear Baseline</span>
+              <span class="spec-v tabular" id="ins-baseline-val">--</span>
             </div>
             <div class="spec-cell">
-              <span class="spec-k">Latency / NN Dist</span>
+              <span class="spec-k">Inference Latency</span>
               <span class="spec-v mono tabular" id="ins-latency">--</span>
             </div>
           </div>
@@ -192,9 +184,10 @@
 
           <div class="counterfactual-block">
             <div class="block-head">
-              <h3>Preventive Counterfactual Scenarios</h3>
-              <span class="mono micro-note">Observational comparisons</span>
+              <h3>Direct Profile Contrast &amp; Scenarios</h3>
+              <span class="mono micro-note">Hold other predictors constant</span>
             </div>
+            <div id="ins-compare-result" class="counterfactual-list"></div>
             <div id="ins-counterfactuals" class="counterfactual-list"></div>
           </div>
         </section>
@@ -207,11 +200,11 @@
           <div class="ws-meta-row">
             <span class="meta-chip">MLflow Tracking &amp; Registry</span>
             <span class="meta-chip">Data Validation Gate</span>
-            <span class="meta-chip">Fairness Audit</span>
+            <span class="meta-chip">Subgroup Error Audit</span>
           </div>
-          <h1 id="mlops-heading">MLOps, Validation &amp; Safety Audit</h1>
+          <h1 id="mlops-heading">MLOps, Validation &amp; 4-Model Audit</h1>
           <p class="ws-lead">
-            Full experimental provenance across data deduplication, 8-model 5-fold cross-validation, 4 automated safety gates, and demographic error parity.
+            Full experimental provenance across data deduplication, 855/214 validation &amp; 268-row holdout evaluation of OLS Linear, Polynomial, Ridge, and Lasso regression, 3 safety gates, and subgroup error parity.
           </p>
         </div>
       </div>
@@ -229,7 +222,7 @@
 
         <article class="audit-panel">
           <div class="block-head">
-            <h2>Automated 4-Gate Safety Audit</h2>
+            <h2>Automated 3-Gate Safety Audit</h2>
             <span class="mono micro-note" id="gate-summary-badge">--</span>
           </div>
           <div id="safety-gates-body" class="gate-list"></div>
@@ -238,18 +231,18 @@
 
       <article class="audit-panel full-width">
         <div class="block-head">
-          <h2>Raw Baseline + 8 Tuned Model Leaderboard</h2>
-          <span class="mono micro-note">GridSearchCV child runs selected by lowest CV RMSE</span>
+          <h2>4-Model Validation &amp; Holdout Leaderboard</h2>
+          <span class="mono micro-note">Selected on 214 validation rows; retrained on 1,069 dev rows for 268 holdout test</span>
         </div>
         <div class="table-scroll">
           <table class="data-table">
             <thead>
               <tr>
                 <th scope="col">Model</th>
-                <th scope="col">CV R2</th>
-                <th scope="col">CV MAE</th>
-                <th scope="col">CV RMSE</th>
-                <th scope="col">Train R2</th>
+                <th scope="col">Val R2</th>
+                <th scope="col">Val MAE</th>
+                <th scope="col">Val RMSE</th>
+                <th scope="col">Dev R2</th>
                 <th scope="col">Test R2</th>
                 <th scope="col">Test MAE</th>
                 <th scope="col">Test RMSE</th>
@@ -264,7 +257,7 @@
         <article class="audit-panel">
           <div class="block-head">
             <h2>Subgroup Fairness Audit</h2>
-            <span class="mono micro-note">Sex &amp; US Region holdout residuals</span>
+            <span class="mono micro-note">Sex, US Region &amp; Smoker x BMI holdout slices</span>
           </div>
           <div class="table-scroll">
             <table class="data-table compact">
@@ -273,7 +266,7 @@
                   <th scope="col">Slice</th>
                   <th scope="col">N</th>
                   <th scope="col">MAE</th>
-                  <th scope="col">RMSE</th>
+                  <th scope="col">Max Abs Err</th>
                   <th scope="col">Mean Bias</th>
                 </tr>
               </thead>
@@ -284,10 +277,10 @@
 
         <article class="audit-panel">
           <div class="block-head">
-            <h2>Clustering &amp; MLflow Registry</h2>
+            <h2>MLflow Experiment Registry</h2>
             <span class="mono micro-note" id="mlflow-status-badge">--</span>
           </div>
-          <div id="clustering-registry-body" class="kv-list"></div>
+          <div id="mlflow-registry-body" class="kv-list"></div>
         </article>
       </div>
     </section>
@@ -302,7 +295,7 @@
           </div>
           <h1 id="cohorts-heading">CDC BRFSS 2020 Behavioral Sanity Check</h1>
           <p class="ws-lead">
-            16 public demographic profiles extracted from CDC BRFSS 2020 (no ground-truth charges column) used to verify monotonic risk scaling outside the Kaggle synthetic corpus.
+            16 public demographic profiles extracted from CDC BRFSS 2020 (no ground-truth charges column) used as qualitative input presets to verify monotonic risk scaling outside the Kaggle synthetic corpus.
           </p>
         </div>
       </div>
@@ -313,8 +306,8 @@
 
       <article class="audit-panel full-width">
         <div class="block-head">
-          <h2>Verified Cohort Predictions</h2>
-          <span class="mono micro-note">Click any row to inspect inside Simulator</span>
+          <h2>Public Demographic Sanity Check Predictions</h2>
+          <span class="mono micro-note">Click any row to load into Simulator</span>
         </div>
         <div class="table-scroll">
           <table class="data-table">
@@ -324,8 +317,6 @@
                 <th scope="col">Age / BMI</th>
                 <th scope="col">Smoker</th>
                 <th scope="col">Predicted Annual</th>
-                <th scope="col">80% Interval</th>
-                <th scope="col">OOD</th>
                 <th scope="col">Action</th>
               </tr>
             </thead>
@@ -351,6 +342,6 @@
     <pre class="trace-json mono" id="trace-json">{}</pre>
   </aside>
 
-  <script type="module" src="/static/js/main.js"></script>
+  <script type="module" src="/static/js/main.js?v=4"></script>
 </body>
 </html>

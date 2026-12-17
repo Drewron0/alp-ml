@@ -111,6 +111,13 @@ class InsuranceRequest(BaseModel):
         return _normalize_allowed_str(v, ALLOWED_REGION, "region")
 
 
+class CompareProfilesRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    profile_a: InsuranceRequest
+    profile_b: InsuranceRequest
+
+
 class StudentRequest(BaseModel):
     Hours_Studied: int = Field(18, ge=1, le=60)
     Attendance: int = Field(82, ge=0, le=100)

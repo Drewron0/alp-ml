@@ -1,9 +1,9 @@
 // Application bootstrap wiring workspace navigation, trace drawer, and initial data loads
 
-import { apiRequest } from "./api.js";
-import { renderExternalCohorts, renderMlopsSummary } from "./mlopsView.js";
-import { applyProfileToForm, initSimulatorView, populateRealSelect, runSimulation } from "./simulatorView.js";
-import { appState } from "./state.js";
+import { apiRequest } from "./api.js?v=4";
+import { renderExternalCohorts, renderMlopsSummary } from "./mlopsView.js?v=4";
+import { applyProfileToForm, initSimulatorView, populateRealSelect, runSimulation } from "./simulatorView.js?v=4";
+import { appState } from "./state.js?v=4";
 
 const WORKSPACE_LABELS = {
   simulator: "SDG 3.4 & SDG 1.3 Simulator",
@@ -82,7 +82,7 @@ async function bootstrapApp() {
     const { data: health } = await apiRequest("/api/health");
     const gatesOk = health?.safety_gates?.insurance === true;
     statusPill.classList.toggle("degraded", !gatesOk);
-    statusText.textContent = gatesOk ? "All 4 Safety Gates Passed" : "Safety Gate Blocked";
+    statusText.textContent = gatesOk ? "All 3 Safety Gates Passed" : "Safety Gate Blocked";
     showGlobalAlert("");
   } catch (err) {
     statusPill.classList.add("degraded");

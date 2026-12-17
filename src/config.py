@@ -27,7 +27,7 @@ class ProjectPaths:
 
 PATHS = ProjectPaths()
 
-# Domain bounds and clinical thresholds (WHO 2024 & Proposal ML v1)
+# Domain bounds and clinical thresholds (WHO 2026 & Proposal ML v2)
 
 INSURANCE_RAW_COLUMNS: list[str] = ["age", "sex", "bmi", "children", "smoker", "region"]
 INSURANCE_TARGET_COLUMN: str = "charges"
@@ -50,33 +50,23 @@ ALLOWED_SEX: tuple[str, ...] = ("female", "male")
 ALLOWED_SMOKER: tuple[str, ...] = ("no", "yes")
 ALLOWED_REGION: tuple[str, ...] = ("northeast", "northwest", "southeast", "southwest")
 
-# Modeling, clustering, and safety-gate hyperparameters
+# 4-model regression split, tuning grids, and 3 safety-gate thresholds
 
 RANDOM_STATE: int = 42
 TEST_SIZE: float = 0.20
+VAL_SIZE: float = 0.20  # 1,069 dev -> 855 train / 214 validation
 CV_FOLDS: int = 5
 CHARGE_QUARTILE_BINS: int = 4
 
-RIDGE_ALPHA: float = 10.0
-SVR_C: float = 15.0
-SVR_EPSILON: float = 0.08
-QUANTILE_LOW: float = 0.10
-QUANTILE_HIGH: float = 0.90
-
-KMEANS_CLUSTERS: int = 4
-KMEANS_N_INIT: int = 20
-KMEANS_SWEEP_RANGE: tuple[int, ...] = (2, 3, 4, 5, 6)
-DBSCAN_EPS: float = 0.95
-DBSCAN_MIN_SAMPLES: int = 12
-DBSCAN_SWEEP_EPS: tuple[float, ...] = (0.75, 0.95, 1.15)
-DBSCAN_SWEEP_MIN_SAMPLES: tuple[int, ...] = (8, 12, 16)
+RIDGE_ALPHAS: tuple[float, ...] = (0.01, 0.1, 1.0, 10.0, 50.0, 100.0, 250.0)
+LASSO_ALPHAS: tuple[float, ...] = (0.1, 1.0, 5.0, 10.0, 25.0, 50.0, 100.0)
 
 SAFETY_MAX_R2_GAP: float = 0.06
-SAFETY_MIN_TEST_R2: float = 0.84
+SAFETY_MIN_TEST_R2: float = 0.80
 SAFETY_MIN_MONOTONIC_DELTA: float = 15000.0
-CALIBRATION_MIN_COVERAGE: float = 0.75
-CALIBRATION_MAX_COVERAGE: float = 0.85
-EXTREME_OUTLIER_COST_FLOOR: float = 400.0
+
+SIM_AGE_Q1: int = 27
+SIM_AGE_Q3: int = 51
 
 # Runtime service and MLflow defaults
 

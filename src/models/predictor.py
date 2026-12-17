@@ -12,9 +12,9 @@ from src.config import INSURANCE_RAW_COLUMNS, PATHS, WHO_OBESE_BMI
 from src.features.insurance_features import (
     NON_CAUSAL_DISCLAIMER,
     bmi_category,
+    compare_two_profiles,
     compute_insurance_counterfactuals,
 )
-from src.models.quantile_guard import format_prediction_interval
 from src.validation.insurance_validator import validate_inference_dataframe
 
 logger = logging.getLogger(__name__)
@@ -25,15 +25,13 @@ class ModelNotReadyError(RuntimeError):
 
 
 class HealthCostService:
-    """Thread-safe model loader and inference engine gated by safety verification."""
+    """Thread-safe model loader and inference engine gated by automated safety verification."""
 
     def __init__(self, model_dir: Path | None = None):
         self.model_dir = model_dir or PATHS.insurance_model_dir
         self._loaded = False
         self.reg: Any = None
-        self.q10: Any = None
-        self.q90: Any = None
-        self.cluster_bundle: Any = None
+        self.baseline_reg: Any = None
         self.card: dict[str, Any] = {}
 
     def reload(self) -> None:
@@ -47,9 +45,7 @@ class HealthCostService:
         required_files = [
             card_path,
             self.model_dir / "champion_regressor.joblib",
-            self.model_dir / "quantile_p10.joblib",
-            self.model_dir / "quantile_p90.joblib",
-            self.model_dir / "phenotype_clusterer.joblib",
+            self.model_dir / "baseline_regressor.joblib",
         ]
         missing = [p.name for p in required_files if not p.exists()]
         if missing:
@@ -69,9 +65,7 @@ class HealthCostService:
 
         try:
             self.reg = joblib.load(self.model_dir / "champion_regressor.joblib")
-            self.q10 = joblib.load(self.model_dir / "quantile_p10.joblib")
-            self.q90 = joblib.load(self.model_dir / "quantile_p90.joblib")
-            self.cluster_bundle = joblib.load(self.model_dir / "phenotype_clusterer.joblib")
+            self.baseline_reg = joblib.load(self.model_dir / "baseline_regressor.joblib")
             self.card = card
             self._loaded = True
             logger.info("Loaded HealthCost Guard champion '%s' successfully.", card.get("champion_model"))
@@ -83,12 +77,9 @@ class HealthCostService:
         df_raw = pd.DataFrame([profile])[list(INSURANCE_RAW_COLUMNS)]
         df_clean, _ = validate_inference_dataframe(df_raw, allow_extra_columns=False)
 
-        pred_raw = float(self.reg.predict(df_clean)[0])
-        p10_raw = float(self.q10.predict(df_clean)[0])
-        p90_raw = float(self.q90.predict(df_clean)[0])
-        interval = format_prediction_interval(p10_raw, pred_raw, p90_raw)
+        pred_annual = round(max(0.0, float(self.reg.predict(df_clean)[0])), 2)
+        baseline_annual = round(max(0.0, float(self.baseline_reg.predict(df_clean)[0])), 2)
 
-        cohort_info = self.cluster_bundle.assess_profile(df_clean)
         clean_prof = df_clean.iloc[0].to_dict()
         counterfactuals = compute_insurance_counterfactuals(clean_prof, self.reg.predict)
 
@@ -103,21 +94,25 @@ class HealthCostService:
 
         return {
             "model": self.card["champion_model"],
-            "predicted_annual_cost": interval.point,
-            "monthly_equivalent": round(interval.point / 12.0, 2),
-            "interval_80pct": {"low": interval.low, "high": interval.high},
-            "interval_adjusted": interval.clamped_or_reordered,
+            "predicted_annual_cost": pred_annual,
+            "monthly_equivalent": round(pred_annual / 12.0, 2),
+            "baseline_model": "OLS_LinearRegression",
+            "baseline_annual_cost": baseline_annual,
+            "baseline_delta": round(pred_annual - baseline_annual, 2),
             "bmi_category": bmi_category(float(clean_prof["bmi"])),
             "risk_tier": risk_tier,
-            "phenotype_cluster": {
-                "id": cohort_info["id"],
-                "label": cohort_info["label"],
-                "nearest_neighbor_distance": cohort_info["nearest_neighbor_distance"],
-                "dbscan_eps_limit": cohort_info["dbscan_eps_limit"],
-                "is_density_outlier": cohort_info["is_density_outlier"],
-            },
             "feature_weights": self.card["feature_weights"],
             "counterfactuals": counterfactuals,
             "disclaimer": NON_CAUSAL_DISCLAIMER,
             "input_echo": clean_prof,
         }
+
+    def compare_profiles(self, profile_a: dict[str, Any], profile_b: dict[str, Any]) -> dict[str, Any]:
+        self.ensure_loaded()
+        df_a, _ = validate_inference_dataframe(pd.DataFrame([profile_a])[list(INSURANCE_RAW_COLUMNS)], allow_extra_columns=False)
+        df_b, _ = validate_inference_dataframe(pd.DataFrame([profile_b])[list(INSURANCE_RAW_COLUMNS)], allow_extra_columns=False)
+        clean_a = df_a.iloc[0].to_dict()
+        clean_b = df_b.iloc[0].to_dict()
+        result = compare_two_profiles(clean_a, clean_b, self.reg.predict)
+        result["model"] = self.card["champion_model"]
+        return result

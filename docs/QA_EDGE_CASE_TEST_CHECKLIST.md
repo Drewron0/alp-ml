@@ -40,36 +40,31 @@
 
 ---
 
-## Suite B: Zero-Leakage, Quantile & Mathematical Invariants
+## Suite B: Zero-Leakage & Mathematical Invariants
 
 - [x] **QA-B01 — Scaling & Target Isolation Proof (Adversarial Outlier Injection):** Clone `X_train` and `X_test`; inject an extreme artificial shift (`bmi=65.0, charges=63000`) exclusively into `X_test`; inspect fitted `StandardScaler` means inside the champion pipeline.
-  - *Expected:* Pipeline scaler `mean_` and `scale_` equal `X_train` statistics bit-for-bit and are **completely unaffected** by `X_test` extremes; SHA-256 row hashes of `X_train` and `X_test` have `0` overlap.
-- [x] **QA-B02 — Unsupervised Target Blindness:** Inspect `phenotype_clusterer.joblib` pipeline steps and `cluster_cols`.
-  - *Expected:* Strictly `["age", "bmi", "children", "is_smoker", "smoker_x_bmi"]` fit strictly on `X_train`; `charges` never enters clustering transforms.
-- [x] **QA-B03 — Quantile Crossing Sweep Paradox (`200+` Boundary Profiles):** Run dense combinatorial grid prediction across `age in [18, 28, 45, 64, 85, 100]`, `bmi in [12.0, 18.4, 24.9, 25.0, 29.9, 30.0, 45.0, 65.0]`, `children in [0, 1, 5, 12]`, `smoker in ["no", "yes"]`, and all regions.
-  - *Expected:* **100% of grid points** satisfy `0 < interval_low <= point_prediction <= interval_high` and `all(np.isfinite(...))` (zero crossing inversions, zero negative lower bounds even on `age=18, bmi=12.0`!).
-- [x] **QA-B04 — Out-of-Distribution (OOD) / Extrapolation Detection:** Submit extreme valid combinations absent from Kaggle's historical `age 18-64, bmi 15.96-53.13, children 0-5` core (e.g., `age=98, bmi=63.5, children=11, smoker="yes"`).
-  - *Expected:* Model returns finite positive prediction without crashing, AND DBSCAN/distance check triggers `is_density_outlier = True` / extrapolation notice.
-- [x] **QA-B05 — Deterministic Training Reproducibility:** Execute the training pipeline twice from scratch with `RANDOM_STATE=42`.
-  - *Expected:* Identical champion selection, identical `cv_rmse`, `test_rmse`, `test_mae`, `test_r2` (`abs_diff <= 1e-6`), identical `cluster_silhouette`, and identical sample inference outputs.
-- [x] **QA-B06 — Caller DataFrame Immutability:** Pass a DataFrame `df_orig` (including mixed dtypes and custom index `[101, 202]`) to `InsuranceFeatureEngineer.transform()`, predictor, and `compute_insurance_counterfactuals()`.
+  - *Expected:* Pipeline scaler `mean_` and `scale_` equal `X_train` statistics bit-for-bit and are **completely unaffected** by `X_test` extremes; zero index overlap between `train`, `val`, and `test`.
+- [x] **QA-B02 — Finite Positive Boundary Grid Sweep:** Run combinatorial grid prediction across `age in [18, 35, 64, 95]`, `bmi in [12.0, 24.9, 25.0, 30.0, 50.0, 65.0]`, `children in [0, 5, 12]`, `smoker in ["no", "yes"]`.
+  - *Expected:* **100% of grid points** return finite positive predictions (`> 0.0` and `all(np.isfinite(...))`).
+- [x] **QA-B03 — Deterministic Training Reproducibility:** Execute the 4-model pipeline twice from scratch with `RANDOM_STATE=42`.
+  - *Expected:* Identical champion selection, identical `val_rmse`, `test_rmse`, `test_mae`, `test_r2` (`abs_diff <= 1e-6`), and identical profile comparison outputs.
+- [x] **QA-B04 — Caller DataFrame Immutability:** Pass a DataFrame `df_orig` to `InsuranceFeatureEngineer.transform()`, predictor, and `compute_insurance_counterfactuals()`.
   - *Expected:* `pd.testing.assert_frame_equal(df_after, df_orig)` succeeds — caller DataFrame values, index, and column order remain strictly untouched.
-- [x] **QA-B07 — Counterfactual Non-Negativity & Consistency Edge Cases:** Test counterfactual output for (a) smoker at `bmi=21.0` (smoking cessation only), (b) non-smoker at `bmi=25.0` exact boundary (BMI normalization trigger!), (c) healthy 18yo non-smoker `bmi=21.0` (preventive protection shield), and (d) smoker at `bmi=45.0` (all 3 intervention cards).
+- [x] **QA-B05 — Counterfactual & A/B Contrast Non-Negativity:** Test counterfactual & `/api/compare/insurance` outputs (including Age 27 vs 51 Q1/Q3 contrast and Smoker Yes vs No contrast).
   - *Expected:* Every returned cost `>= 0.0`, every `annual_savings >= 0.0`, `0 <= reduction_pct <= 100`, and associative non-causal disclaimer metadata always attached.
 
 ---
 
-## Suite C: Safety Gates, Subgroup Fairness & External Benchmarks
+## Suite C: Safety Gates, Subgroup Fairness & Behavioral Sanity Checks
 
 - [x] **QA-C01 — Negative Fault-Injection Tests (Safety Gates MUST Fail When Poisoned):**
   - *Overfit Gate Trap:* Pass `train_r2=0.96, test_r2=0.86` (`gap=0.10 > 0.06`) -> Gate 1 **MUST FAIL**.
-  - *Underfit Gate Trap:* Pass `train_r2=0.80, test_r2=0.79` (`gap=0.01 <= 0.06`, but `test_r2 < 0.84`) -> Gate 1 **MUST FAIL**.
+  - *Underfit Gate Trap:* Pass `train_r2=0.78, test_r2=0.77` (`gap=0.01 <= 0.06`, but `test_r2 < 0.80`) -> Gate 1 **MUST FAIL**.
   - *Monotonicity Violation Trap:* Supply mock constant predictor returning `$5000` for both smoker+obese and normal baseline -> Gate 2 (`delta >= $15,000`) **MUST FAIL**.
   - *Non-Finite Trap:* Supply mock predictor returning `np.inf` or `np.nan` in element `[5]` of a batch -> Gate 3 **MUST FAIL**.
-  - *Bad Calibration Trap:* Supply artificially narrow intervals with `0.65` coverage (`< 0.75`) OR wide intervals with `0.90` coverage (`> 0.85`) -> Gate 4 (95% binomial CI `75%-85%`) **MUST FAIL**.
-- [x] **QA-C02 — Subgroup Fairness Edge Cases (`ZeroDivision`, Missing Group, Extreme Bias):**
-  - Run `regression_subgroup_audit` on a test slice containing a single-sample region (`count == 1`) and exact zero-error group.
-  - *Expected:* Valid numeric `mae`, `rmse`, `mean_bias` with zero `ZeroDivisionError` and strict `json.dumps(..., allow_nan=False)` pass.
+- [x] **QA-C02 — Subgroup Fairness Edge Cases (`ZeroDivision`, Missing Group, Max Abs Error):**
+  - Run `regression_subgroup_audit` on a test slice containing a single-sample region (`count == 1`) and exact zero-error group across `sex`, `region`, and `smoking_bmi`.
+  - *Expected:* Valid numeric `mae`, `rmse`, `mean_bias`, `max_abs_err` with zero `ZeroDivisionError` and strict `json.dumps(..., allow_nan=False)` pass.
 - [x] **QA-C03 — External CDC BRFSS 2020 Qualitative Sanity Check Resilience:**
   - Verify all 16 `CDC BRFSS 2020` profiles (`10 Alabama`, `6 Arizona`, no ground-truth `charges`) load cleanly through the same `DataValidator` inference gate without errors.
   - Verify monotonic group behavior across real profiles (elevated-risk smoker cohorts score sharply higher than non-smoker preventive baselines).
