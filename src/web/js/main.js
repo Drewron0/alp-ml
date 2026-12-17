@@ -8,7 +8,7 @@ import { appState } from "./state.js";
 const WORKSPACE_LABELS = {
   simulator: "SDG 3.4 & SDG 1.3 Simulator",
   mlops: "MLflow Registry & Validation Audit",
-  cohorts: "CDC BRFSS / WHO Public Cohort Benchmark",
+  cohorts: "CDC BRFSS 2020 Qualitative Behavior Check",
 };
 
 function setTrace(endpoint, payload, latencyMs) {

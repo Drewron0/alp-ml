@@ -66,12 +66,12 @@
   - *Underfit Gate Trap:* Pass `train_r2=0.80, test_r2=0.79` (`gap=0.01 <= 0.06`, but `test_r2 < 0.84`) -> Gate 1 **MUST FAIL**.
   - *Monotonicity Violation Trap:* Supply mock constant predictor returning `$5000` for both smoker+obese and normal baseline -> Gate 2 (`delta >= $15,000`) **MUST FAIL**.
   - *Non-Finite Trap:* Supply mock predictor returning `np.inf` or `np.nan` in element `[5]` of a batch -> Gate 3 **MUST FAIL**.
-  - *Bad Calibration Trap:* Supply artificially narrow intervals with `0.50` coverage (`< 0.65`) OR absurd wide intervals with `0.98` coverage (`> 0.95`) -> Gate 4 **MUST FAIL**.
+  - *Bad Calibration Trap:* Supply artificially narrow intervals with `0.65` coverage (`< 0.75`) OR wide intervals with `0.90` coverage (`> 0.85`) -> Gate 4 (95% binomial CI `75%-85%`) **MUST FAIL**.
 - [x] **QA-C02 — Subgroup Fairness Edge Cases (`ZeroDivision`, Missing Group, Extreme Bias):**
   - Run `regression_subgroup_audit` on a test slice containing a single-sample region (`count == 1`) and exact zero-error group.
   - *Expected:* Valid numeric `mae`, `rmse`, `mean_bias` with zero `ZeroDivisionError` and strict `json.dumps(..., allow_nan=False)` pass.
-- [x] **QA-C03 — External CDC/WHO/World Bank Verification Resilience:**
-  - Verify all 16 external profiles load cleanly through the same `DataValidator` inference gate without errors.
+- [x] **QA-C03 — External CDC BRFSS 2020 Qualitative Sanity Check Resilience:**
+  - Verify all 16 `CDC BRFSS 2020` profiles (`10 Alabama`, `6 Arizona`, no ground-truth `charges`) load cleanly through the same `DataValidator` inference gate without errors.
   - Verify monotonic group behavior across real profiles (elevated-risk smoker cohorts score sharply higher than non-smoker preventive baselines).
   - Simulate corrupt/missing cached JSON during verification run -> clean structured error diagnostic without crashing the API runtime.
 

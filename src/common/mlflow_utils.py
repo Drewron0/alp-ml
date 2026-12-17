@@ -23,6 +23,14 @@ def configure_mlflow(tracking_uri_override: str | None = None) -> str:
     return tracking_uri
 
 
+def _ensure_experiment(experiment_name: str, tracking_uri_override: str | None = None) -> None:
+    configure_mlflow(tracking_uri_override)
+    exp = mlflow.get_experiment_by_name(experiment_name)
+    if exp is None:
+        mlflow.create_experiment(experiment_name, artifact_location=PATHS.mlflow_artifacts_dir.as_uri())
+    mlflow.set_experiment(experiment_name)
+
+
 def log_experiment_run(
     experiment_name: str,
     run_name: str,
@@ -36,12 +44,7 @@ def log_experiment_run(
     tracking_uri_override: str | None = None,
 ) -> str:
     """Log parameters, metrics, tags, files, and sklearn-compatible model to MLflow."""
-    configure_mlflow(tracking_uri_override)
-    exp = mlflow.get_experiment_by_name(experiment_name)
-    if exp is None:
-        mlflow.create_experiment(experiment_name, artifact_location=PATHS.mlflow_artifacts_dir.as_uri())
-    mlflow.set_experiment(experiment_name)
-
+    _ensure_experiment(experiment_name, tracking_uri_override)
     clean_params = {k: (str(v) if v is None else v) for k, v in params.items()}
     clean_metrics = {k: float(v) for k, v in metrics.items()}
 
@@ -64,6 +67,44 @@ def log_experiment_run(
         return run.info.run_id
 
 
+def log_parent_with_child_runs(
+    experiment_name: str,
+    parent_run_name: str,
+    parent_params: dict[str, Any],
+    parent_metrics: dict[str, float],
+    child_runs: list[dict[str, Any]],
+    tags: dict[str, str] | None = None,
+    artifact_files: list[Path] | None = None,
+    tracking_uri_override: str | None = None,
+) -> str:
+    """Log a parent model run together with nested hyperparameter or sweep child runs."""
+    _ensure_experiment(experiment_name, tracking_uri_override)
+    clean_parent_params = {k: (str(v) if v is None else v) for k, v in parent_params.items()}
+    clean_parent_metrics = {k: float(v) for k, v in parent_metrics.items()}
+
+    with mlflow.start_run(run_name=parent_run_name) as parent_run:
+        if tags:
+            mlflow.set_tags(tags)
+        mlflow.log_params(clean_parent_params)
+        mlflow.log_metrics(clean_parent_metrics)
+        if artifact_files:
+            for artifact_path in artifact_files:
+                if Path(artifact_path).exists():
+                    mlflow.log_artifact(str(artifact_path))
+
+        for child in child_runs:
+            c_name = str(child.get("run_name", "candidate"))
+            c_params = {k: (str(v) if v is None else v) for k, v in dict(child.get("params", {})).items()}
+            c_metrics = {k: float(v) for k, v in dict(child.get("metrics", {})).items()}
+            with mlflow.start_run(run_name=c_name, nested=True):
+                if child.get("tags"):
+                    mlflow.set_tags(child["tags"])
+                mlflow.log_params(c_params)
+                mlflow.log_metrics(c_metrics)
+
+        return parent_run.info.run_id
+
+
 def get_mlops_summary(tracking_uri_override: str | None = None) -> dict[str, Any]:
     """Read MLflow experiments and registered models with graceful fallback on DB errors."""
     try:
@@ -76,17 +117,20 @@ def get_mlops_summary(tracking_uri_override: str | None = None) -> dict[str, Any
             runs = client.search_runs(
                 experiment_ids=[exp.experiment_id],
                 order_by=["attributes.start_time DESC"],
-                max_results=20,
+                max_results=60,
             )
             run_items: list[dict[str, Any]] = []
             for r in runs:
+                tags = {k: v for k, v in r.data.tags.items() if not k.startswith("mlflow.")}
+                parent_id = r.data.tags.get("mlflow.parentRunId")
                 run_items.append({
                     "run_id": r.info.run_id,
+                    "parent_run_id": parent_id,
                     "run_name": r.info.run_name,
                     "status": r.info.status,
                     "metrics": {k: round(float(v), 4) for k, v in r.data.metrics.items()},
                     "params": dict(r.data.params),
-                    "tags": {k: v for k, v in r.data.tags.items() if not k.startswith("mlflow.")},
+                    "tags": tags,
                 })
             experiments_out.append({
                 "experiment_id": exp.experiment_id,

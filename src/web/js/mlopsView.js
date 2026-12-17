@@ -82,9 +82,12 @@ export function renderMlopsSummary(summary) {
   clearNode(regBody);
   const mlf = summary.mlflow || {};
   document.getElementById("mlflow-status-badge").textContent = mlf.status === "ok" ? "MLFLOW ACTIVE" : "DEGRADED";
-  appendKvRow(regBody, "K-Means Silhouette / DBI", `${card.clustering?.silhouette} / ${card.clustering?.davies_bouldin} (k=${card.clustering?.k})`);
+  const k2 = (card.clustering?.kmeans_sweep || []).find((r) => r.k === 2);
+  const k2Text = k2 ? ` | k=2 stat peak=${k2.silhouette}` : "";
+  appendKvRow(regBody, "K-Means Silhouette / DBI", `${card.clustering?.silhouette} / ${card.clustering?.davies_bouldin} (k=${card.clustering?.k}${k2Text})`);
   appendKvRow(regBody, "DBSCAN Outliers (Train)", `${card.clustering?.dbscan_outliers_train} (eps=${card.clustering?.dbscan_eps}, min=${card.clustering?.dbscan_min_samples})`);
-  appendKvRow(regBody, "80% Quantile Holdout Coverage", `${formatNumber((card.interval_coverage_80pct || 0) * 100, 1)}%`);
+  appendKvRow(regBody, "80% Quantile Calibration", `${formatNumber((card.interval_coverage_80pct || 0) * 100, 1)}% (95% binomial band: 75%-85%)`);
+  appendKvRow(regBody, "Tuning Child Runs", `${card.tuning_child_runs_total ?? "--"} nested MLflow child runs`);
   appendKvRow(regBody, "Champion MLflow Run ID", (card.champion_run_id || "--").slice(0, 14));
   appendKvRow(regBody, "MLflow Status", mlf.error ? mlf.error : `${(mlf.experiments || []).length} experiment(s) tracked`);
 }
@@ -98,9 +101,9 @@ export function renderExternalCohorts(payload, onSelectProfile) {
   const hs = payload?.verification_summary?.health;
   if (hs) {
     const cells = [
-      ["Verified Cohorts", `${hs.n_profiles} CDC/WHO profiles`],
+      ["CDC BRFSS 2020 Profiles", `${hs.n_profiles} profiles (AL & AZ; qualitative check)`],
       ["Smoker vs Non-Smoker Mean", `${formatUsd(hs.smoker_mean_pred)} vs ${formatUsd(hs.nonsmoker_mean_pred)}`],
-      ["Smoker Cost Multiplier", `${formatNumber(hs.smoker_multiplier, 2)}x (${hs.monotonic_check_passed ? "MONOTONIC PASS" : "CHECK"})`],
+      ["Behavior Monotonicity", `${formatNumber(hs.smoker_multiplier, 2)}x (${hs.monotonic_check_passed ? "SANITY PASS" : "CHECK"})`],
     ];
     cells.forEach(([k, v]) => {
       const box = createEl("div", "spec-cell");

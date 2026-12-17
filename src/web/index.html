@@ -61,9 +61,9 @@
           <div class="section-bar">
             <h2 id="inputs-heading">Profile Inputs</h2>
             <div class="sample-loader">
-              <label for="ins-real-select" class="sr-only">Load real CDC or WHO cohort profile</label>
+              <label for="ins-real-select" class="sr-only">Load CDC BRFSS 2020 cohort profile</label>
               <select id="ins-real-select" class="select-compact touch-target">
-                <option value="">Load real CDC / WHO cohort...</option>
+                <option value="">Load CDC BRFSS 2020 profile...</option>
               </select>
             </div>
           </div>
@@ -238,8 +238,8 @@
 
       <article class="audit-panel full-width">
         <div class="block-head">
-          <h2>8-Model Cross-Validation &amp; Holdout Leaderboard</h2>
-          <span class="mono micro-note">Selected by lowest 5-fold CV RMSE</span>
+          <h2>Raw Baseline + 8 Tuned Model Leaderboard</h2>
+          <span class="mono micro-note">GridSearchCV child runs selected by lowest CV RMSE</span>
         </div>
         <div class="table-scroll">
           <table class="data-table">
@@ -296,13 +296,13 @@
       <div class="ws-hero compact">
         <div class="ws-hero-copy">
           <div class="ws-meta-row">
-            <span class="meta-chip">CDC BRFSS</span>
-            <span class="meta-chip">WHO GHO BMI</span>
-            <span class="meta-chip">World Bank CC BY 4.0</span>
+            <span class="meta-chip">CDC BRFSS 2020</span>
+            <span class="meta-chip">Alabama (10) &amp; Arizona (6)</span>
+            <span class="meta-chip">Qualitative Behavior Check</span>
           </div>
-          <h1 id="cohorts-heading">External Public Cohort Benchmark</h1>
+          <h1 id="cohorts-heading">CDC BRFSS 2020 Behavioral Sanity Check</h1>
           <p class="ws-lead">
-            16 real-world demographic profiles fetched from open public health agencies to test out-of-sample consistency beyond the Kaggle dataset.
+            16 public demographic profiles extracted from CDC BRFSS 2020 (no ground-truth charges column) used to verify monotonic risk scaling outside the Kaggle synthetic corpus.
           </p>
         </div>
       </div>
@@ -339,7 +339,7 @@
   <nav class="floating-dock" aria-label="Workspace Navigation">
     <button type="button" class="dock-pill active touch-target" data-target="simulator">Risk Simulator</button>
     <button type="button" class="dock-pill touch-target" data-target="mlops">MLOps &amp; Validation</button>
-    <button type="button" class="dock-pill touch-target" data-target="cohorts">CDC / WHO Cohorts</button>
+    <button type="button" class="dock-pill touch-target" data-target="cohorts">CDC BRFSS Check</button>
   </nav>
 
   <aside id="trace-drawer" class="trace-drawer" aria-hidden="true" aria-labelledby="trace-heading" inert>

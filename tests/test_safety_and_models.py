@@ -34,7 +34,12 @@ def test_all_model_cards_and_safety_gates_pass():
 
     ins_card = json.loads((PATHS.insurance_model_dir / "model_card.json").read_text(encoding="utf-8"))
     assert ins_card["production_ready"] is True
-    assert len(ins_card["leaderboard"]) == 8
+    assert len(ins_card["leaderboard"]) == 9
+    assert ins_card["raw_baseline_metrics"]["model"] == "OLS_RawBaseline"
+    assert ins_card["metrics"]["cv_rmse"] < ins_card["raw_baseline_metrics"]["cv_rmse"] - 1000.0
+    assert ins_card["tuning_child_runs_total"] >= 35
+    assert len(ins_card["clustering"]["kmeans_sweep"]) == 5
+    assert (PATHS.insurance_model_dir / "dbscan_kdistance.png").exists()
     assert ins_card["dataset"]["deduplicated_rows"] == 1337
 
 
@@ -71,10 +76,12 @@ def test_safety_gates_fail_when_poisoned():
     # Non-finite poison
     assert check_no_nan_inf("nan_trap", lambda X_: np.array([1000.0, np.inf]), pd.concat([low_df, high_df])).passed is False
 
-    # Calibration too narrow or absurdly wide
-    y = np.array([1000.0, 2000.0, 3000.0, 4000.0, 5000.0])
-    assert check_quantile_calibration("narrow", y, y + 10.0, y + 20.0)[0].passed is False
-    assert check_quantile_calibration("wide", y, np.zeros(5), np.full(5, 1e6))[0].passed is False
+    # Calibration outside binomial 95% bounds (75%-85%) fails strictly
+    y = np.arange(1, 21, dtype=float)
+    assert check_quantile_calibration("low_cov", y, y + 10.0, y + 20.0)[0].passed is False
+    assert check_quantile_calibration("high_cov", y, np.zeros(20), np.full(20, 1e6))[0].passed is False
+    assert check_quantile_calibration("border_low_65", y, np.where(y <= 13, 0.0, 100.0), np.where(y <= 13, 50.0, 101.0))[0].passed is False
+    assert check_quantile_calibration("border_high_90", y, np.where(y <= 18, 0.0, 100.0), np.where(y <= 18, 50.0, 101.0))[0].passed is False
 
 
 def test_fairness_audit_single_sample_slice_finite_json():

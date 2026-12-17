@@ -76,45 +76,46 @@
 
 ## Phase 4: Multi-Paradigm Training, Quantiles, Clustering & Safety Gates
 
-- [x] **4.1 Zero-Leakage Stratified Split & 8-Model Tournament (`src/pipelines/train_insurance.py`)**
+- [x] **4.1 Zero-Leakage Stratified Split & 9-Row Tuned Tournament (`src/pipelines/train_insurance.py`)**
   - [x] Execute `validate_training_dataframe` upfront; abort pipeline cleanly if invalid.
   - [x] Perform stratified `80:20` split (`random_state=42`) across **8 strata** (`smoker` × 4 `charges` quartiles), producing `1,069` development rows and `268` holdout rows.
   - [x] Assert **zero row-hash overlap** between `X_train` and `X_test`.
   - [x] Encapsulate `StandardScaler`, `PolynomialFeatures(degree=2, include_bias=False)`, and `OneHotEncoder(handle_unknown="error")` (strict vocabulary enforced upstream) inside per-candidate `sklearn.pipeline.Pipeline` objects.
-  - [x] Evaluate all **8 proposal models** cleanly under `KFold(n_splits=5, shuffle=True, random_state=42)`:
-    1. `OLS_LinearRegression` (Baseline)
-    2. `Poly2_Ridge` (`alpha=10.0`)
-    3. `SVR_RBF_LogTarget` (`C=15.0, epsilon=0.08`, `log1p/expm1`)
-    4. `RandomForest` (`n_estimators=300, max_depth=7, min_samples_leaf=4`)
-    5. `XGBoost` (`n_estimators=260, max_depth=3, lr=0.04, reg_lambda=2.0`)
-    6. `LightGBM` (`n_estimators=240, max_depth=4, num_leaves=12, min_child_samples=18`)
-    7. `CatBoost` (`iterations=350, depth=4, lr=0.04, l2_leaf_reg=5.0`)
-    8. `MLP_NeuralNet` (`hidden=(64, 32), alpha=1.0, early_stopping=True`)
-  - [x] Select champion by lowest **`cv_rmse`**; store complete 8-model leaderboard (`cv_r2`, `cv_mae`, `cv_rmse`, `train_r2`, `test_r2`, `test_mae`, `test_rmse`).
-  - **Done Criteria:** Deterministic leaderboard across runs; zero train/test leakage.
+  - [x] Evaluate **`OLS_RawBaseline`** (raw 6 features) + all **8 engineered models** with `GridSearchCV` (logging every candidate as nested MLflow child runs across `51` child runs) under `KFold(n_splits=5, shuffle=True, random_state=42)`:
+    1. `OLS_RawBaseline` (Raw 6-feature baseline — isolates engineered interaction gain)
+    2. `OLS_WithFeatures` (Champion linear model with clinical interactions)
+    3. `Poly2_Ridge` (GridSearchCV over `alpha`)
+    4. `SVR_RBF_LogTarget` (GridSearchCV over `C`, `epsilon`, `log1p/expm1`)
+    5. `RandomForest` (GridSearchCV over `max_depth` in `{3, 4, 5, 7}`)
+    6. `XGBoost` (GridSearchCV over `max_depth`, `learning_rate`, `subsample=0.85, colsample_bytree=0.85`)
+    7. `LightGBM` (GridSearchCV over `max_depth`, `num_leaves`, `learning_rate`)
+    8. `CatBoost` (GridSearchCV over `depth`, `l2_leaf_reg`)
+    9. `MLP_NeuralNet` (GridSearchCV over `hidden_layer_sizes`, `alpha`)
+  - [x] Select champion by lowest **`cv_rmse`**; store complete 9-row leaderboard (`cv_r2`, `cv_mae`, `cv_rmse`, `train_r2`, `test_r2`, `test_mae`, `test_rmse`).
+  - **Done Criteria:** Deterministic leaderboard across runs; zero train/test leakage; full child-run auditability.
 
 - [x] **4.2 Quantile Uncertainty (`P10–P90`) & Non-Crossing Invariant**
   - [x] Fit LightGBM quantile regressors at `alpha=0.10` and `alpha=0.90` strictly on `X_train`.
   - [x] Implement ordered interval enforcement helper (`ensure_ordered_interval(q10, point, q90)`) clamping negative lower bounds (`> 0`) and fixing quantile crossings (`low <= point <= high`) on sparse OOD profiles, recording adjustment diagnostics.
-  - [x] Measure empirical holdout interval coverage and enforce `[0.65, 0.95]` calibration gate.
+  - [x] Measure empirical holdout interval coverage and enforce the 95% binomial bound (`n=268`, `80% ± 4.8%` -> `[0.75, 0.85]`) calibration gate.
   - **Done Criteria:** Guaranteed non-inverted positive intervals (`0 < P10 <= point <= P90`) across 100% of grid inputs.
 
 - [x] **4.3 Unsupervised Cohort Clustering & OOD Density Flagging**
-  - [x] Fit `StandardScaler + KMeans(n_clusters=4, n_init=20, random_state=42)` strictly on `X_train`'s 5 risk features (`age, bmi, children, is_smoker, smoker_x_bmi`) with zero access to `charges`. Compute internal `Silhouette Score` and `Davies-Bouldin Index`.
+  - [x] Fit `StandardScaler + KMeans(n_clusters=4, n_init=20, random_state=42)` strictly on `X_train`'s 5 risk features (`age, bmi, children, is_smoker, smoker_x_bmi`) with zero access to `charges`, plus run and log full `k=2..6` sweep (documenting statistical peak at `k=2` vs clinical `2x2` domain choice `k=4`).
   - [x] Assign dynamic phenotype cohort labels cleanly (`Critical NCD Synergy`, `Tobacco Risk Cohort`, `Mature Preventive Cohort`, `Family Baseline Cohort`, `Young Low-Risk Cohort`).
-  - [x] Run `DBSCAN(eps=0.95, min_samples=12)` (`2 * 5 + 2 = 12`) to identify training density outliers, and persist scaled core points / neighbor lookup so inference flags OOD user profiles whose nearest core neighbor exceeds `eps = 0.95`!
+  - [x] Run `DBSCAN(eps=0.95, min_samples=12)` justified via 9-configuration sensitivity sweep (`eps` in `{0.75, 0.95, 1.15}`, `min_samples` in `{8, 12, 16}`) and logged k-distance elbow artifact (`dbscan_kdistance.png`) so inference flags OOD user profiles whose nearest core neighbor exceeds `eps = 0.95`.
   - **Done Criteria:** Inference surfaces cohort label + `is_density_outlier` flag transparently.
 
 - [x] **4.4 Automated 4-Gate Safety Audit, Subgroup Fairness & MLflow Registry**
   - [x] Implement and enforce all **4 automated Safety Gates** (`src/common/safety.py`):
-    1. Generalization Gap (`|train_r2 - test_r2| <= 0.06` AND `test_r2 >= 0.84`)
+    1. Generalization Gap (`|train_r2 - test_r2| <= 0.06` AND `test_r2 >= max(0.84, raw_baseline_cv_r2 + 0.05)`)
     2. Domain Monotonicity (`pred(age=28, smoker, bmi=35) - pred(age=28, nonsmoker, bmi=22.5) >= $15,000`)
     3. Finite Prediction Check (`all(np.isfinite)` across holdout)
-    4. Quantile Interval Calibration (`0.65 <= empirical_coverage <= 0.95`)
+    4. Quantile Interval Calibration (`0.75 <= empirical_coverage <= 0.85`, 95% binomial CI around 80% for `n=268`)
   - [x] **Block unsafe exports:** If any gate fails, log `ERROR`, mark `production_ready=False`, and raise an exception before overwriting production champion artifacts.
   - [x] Compute Subgroup Fairness Audit across `sex` and `region` (`mae`, `rmse`, `mean_bias`, `count`), guarding small/empty slices cleanly (`allow_nan=False`).
-  - [x] Log every model run, dataset SHA-256, seed, parameters, metrics, `validation_report.json`, and `model_card.json` to `mlops/mlflow.db` + Model Registry, with graceful fallback error reporting in `get_mlops_summary()` when DB is missing or locked.
-  - [x] Validate champion against the **16 legal external cohort profiles** (`CDC BRFSS`, `WHO GHO BMI`, `World Bank CC BY 4.0`) saving `data/real_verification/health_real_verified_predictions.csv` & `verification_summary.json`.
+  - [x] Log every model run, nested tuning child run, dataset SHA-256, seed, parameters, metrics, `dbscan_kdistance.png`, `validation_report.json`, and `model_card.json` to `mlops/mlflow.db` + Model Registry, with graceful fallback error reporting in `get_mlops_summary()` when DB is missing or locked.
+  - [x] Run qualitative behavioral monotonicity sanity check against the **16 public CDC BRFSS 2020 profiles** (`10 Alabama`, `6 Arizona`, no ground-truth `charges`) saving `data/real_verification/health_real_verified_predictions.csv` & `verification_summary.json`.
   - **Done Criteria:** Complete audit trail linking every reported presentation metric to exact MLflow Run IDs, code, and validation artifacts.
 
 - [x] **4.5 Align Exploratory Notebook (`notebooks/01_health_insurance_sdg3.ipynb`)**

@@ -72,10 +72,10 @@ def check_quantile_calibration(
     y_true: np.ndarray,
     lower_bounds: np.ndarray,
     upper_bounds: np.ndarray,
-    min_coverage: float = 0.65,
-    max_coverage: float = 0.95,
+    min_coverage: float = 0.75,
+    max_coverage: float = 0.85,
 ) -> tuple[GateResult, float]:
-    """Verify empirical coverage of nominal 80% interval falls within finite-sample bounds."""
+    """Verify empirical coverage of nominal 80% interval falls within binomial 95% bounds."""
     yt = np.asarray(y_true, dtype=float)
     lo = np.asarray(lower_bounds, dtype=float)
     hi = np.asarray(upper_bounds, dtype=float)

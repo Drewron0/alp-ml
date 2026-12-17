@@ -2,9 +2,10 @@
   "domain": "insurance",
   "title": "HealthCost Guard (SDG 3 & SDG 1)",
   "production_ready": true,
-  "champion_model": "OLS_LinearRegression",
-  "champion_run_id": "4167a119bc7e433b86b1a4523402aa01",
+  "champion_model": "OLS_WithFeatures",
+  "champion_run_id": "a951b3f6d5e6445b940c4e9628153d4b",
   "dataset": {
+    "source_name": "Medical Cost Personal Datasets (Lantz / Choi, ODbL synthetic benchmark)",
     "raw_rows": 1338,
     "deduplicated_rows": 1337,
     "duplicate_indices_removed": [
@@ -26,26 +27,210 @@
     ],
     "issues": [],
     "data_sha256": "1c4261ee27e421ad5f8fb499ea41218b1bd5eca43ca49394b4a00f0332fd77c4",
-    "timestamp_utc": "2026-12-16T16:46:50+00:00"
+    "timestamp_utc": "2026-12-17T04:33:32+00:00"
+  },
+  "raw_baseline_metrics": {
+    "model": "OLS_RawBaseline",
+    "cv_r2": 0.7231,
+    "cv_mae": 4225.36,
+    "cv_rmse": 6127.01,
+    "cv_rmse_std": 361.84,
+    "train_r2": 0.7336,
+    "test_r2": 0.7974,
+    "test_mae": 4036.57,
+    "test_rmse": 5980.52
   },
   "metrics": {
-    "model": "OLS_LinearRegression",
+    "model": "OLS_WithFeatures",
     "cv_r2": 0.8566,
     "cv_mae": 2345.17,
     "cv_rmse": 4366.98,
+    "cv_rmse_std": 418.2,
     "train_r2": 0.8655,
     "test_r2": 0.883,
     "test_mae": 2382.06,
     "test_rmse": 4545.13
   },
-  "interval_coverage_80pct": 0.8172,
+  "tuning_best_params": {
+    "OLS_RawBaseline": {
+      "family": "raw_linear_baseline",
+      "engineered_features": false
+    },
+    "OLS_WithFeatures": {
+      "family": "engineered_linear",
+      "engineered_features": true
+    },
+    "Poly2_Ridge": {
+      "family": "polynomial_ridge",
+      "degree": 2,
+      "engineered_features": true,
+      "alpha": 100.0
+    },
+    "SVR_RBF_LogTarget": {
+      "family": "svm",
+      "kernel": "rbf",
+      "log_target": true,
+      "engineered_features": true,
+      "C": 5.0,
+      "epsilon": 0.04
+    },
+    "RandomForest": {
+      "family": "random_forest",
+      "n_estimators": 300,
+      "engineered_features": true,
+      "max_depth": 5,
+      "min_samples_leaf": 4
+    },
+    "XGBoost": {
+      "family": "xgboost",
+      "n_estimators": 260,
+      "subsample": 0.85,
+      "colsample_bytree": 0.85,
+      "engineered_features": true,
+      "learning_rate": 0.03,
+      "max_depth": 2,
+      "reg_lambda": 2.0
+    },
+    "LightGBM": {
+      "family": "lightgbm",
+      "n_estimators": 240,
+      "min_child_samples": 18,
+      "subsample": 0.85,
+      "colsample_bytree": 0.85,
+      "engineered_features": true,
+      "learning_rate": 0.03,
+      "max_depth": 3,
+      "num_leaves": 8
+    },
+    "CatBoost": {
+      "family": "catboost",
+      "iterations": 350,
+      "learning_rate": 0.04,
+      "engineered_features": true,
+      "depth": 3,
+      "l2_leaf_reg": 5.0
+    },
+    "MLP_NeuralNet": {
+      "family": "ann",
+      "activation": "relu",
+      "max_iter": 1200,
+      "early_stopping": true,
+      "engineered_features": true,
+      "alpha": 0.5,
+      "hidden_layer_sizes": [
+        128,
+        64
+      ]
+    }
+  },
+  "tuning_child_runs_total": 51,
+  "interval_coverage_80pct": 0.8246,
   "clustering": {
     "k": 4,
     "silhouette": 0.3322,
     "davies_bouldin": 1.056,
+    "kmeans_sweep": [
+      {
+        "k": 2,
+        "silhouette": 0.4633,
+        "davies_bouldin": 0.952
+      },
+      {
+        "k": 3,
+        "silhouette": 0.2976,
+        "davies_bouldin": 1.2949
+      },
+      {
+        "k": 4,
+        "silhouette": 0.3322,
+        "davies_bouldin": 1.056
+      },
+      {
+        "k": 5,
+        "silhouette": 0.3171,
+        "davies_bouldin": 0.9976
+      },
+      {
+        "k": 6,
+        "silhouette": 0.2908,
+        "davies_bouldin": 1.2099
+      }
+    ],
+    "selection_rationale": "k=2 maximizes binary silhouette separation, whereas k=4 separates distinct smoker/BMI/age clinical risk cohorts cleanly.",
     "dbscan_eps": 0.95,
     "dbscan_min_samples": 12,
     "dbscan_outliers_train": 42,
+    "dbscan_sweep": [
+      {
+        "eps": 0.75,
+        "min_samples": 8,
+        "outliers": 110,
+        "outlier_pct": 10.29,
+        "clusters_found": 9
+      },
+      {
+        "eps": 0.75,
+        "min_samples": 12,
+        "outliers": 181,
+        "outlier_pct": 16.93,
+        "clusters_found": 7
+      },
+      {
+        "eps": 0.75,
+        "min_samples": 16,
+        "outliers": 241,
+        "outlier_pct": 22.54,
+        "clusters_found": 5
+      },
+      {
+        "eps": 0.95,
+        "min_samples": 8,
+        "outliers": 18,
+        "outlier_pct": 1.68,
+        "clusters_found": 2
+      },
+      {
+        "eps": 0.95,
+        "min_samples": 12,
+        "outliers": 42,
+        "outlier_pct": 3.93,
+        "clusters_found": 2
+      },
+      {
+        "eps": 0.95,
+        "min_samples": 16,
+        "outliers": 74,
+        "outlier_pct": 6.92,
+        "clusters_found": 2
+      },
+      {
+        "eps": 1.15,
+        "min_samples": 8,
+        "outliers": 6,
+        "outlier_pct": 0.56,
+        "clusters_found": 2
+      },
+      {
+        "eps": 1.15,
+        "min_samples": 12,
+        "outliers": 10,
+        "outlier_pct": 0.94,
+        "clusters_found": 2
+      },
+      {
+        "eps": 1.15,
+        "min_samples": 16,
+        "outliers": 12,
+        "outlier_pct": 1.12,
+        "clusters_found": 2
+      }
+    ],
+    "dbscan_kdistance_stats": {
+      "p90_kdist": 0.9959,
+      "p95_kdist": 1.1713,
+      "p99_kdist": 1.6339
+    },
+    "dbscan_kdistance_artifact": "dbscan_kdistance.png",
     "cluster_names": {
       "0": "Mature Preventive Cohort (Non-Smoker)",
       "1": "Young Low-Risk Cohort (Non-Smoker)",
@@ -88,84 +273,103 @@
   ],
   "leaderboard": [
     {
-      "model": "OLS_LinearRegression",
+      "model": "OLS_WithFeatures",
       "cv_r2": 0.8566,
       "cv_mae": 2345.17,
       "cv_rmse": 4366.98,
+      "cv_rmse_std": 418.2,
       "train_r2": 0.8655,
       "test_r2": 0.883,
       "test_mae": 2382.06,
       "test_rmse": 4545.13
     },
     {
+      "model": "XGBoost",
+      "cv_r2": 0.8541,
+      "cv_mae": 2460.29,
+      "cv_rmse": 4407.74,
+      "cv_rmse_std": 409.19,
+      "train_r2": 0.8745,
+      "test_r2": 0.88,
+      "test_mae": 2533.58,
+      "test_rmse": 4603.71
+    },
+    {
       "model": "Poly2_Ridge",
-      "cv_r2": 0.8514,
-      "cv_mae": 2431.08,
-      "cv_rmse": 4440.16,
-      "train_r2": 0.8688,
-      "test_r2": 0.882,
-      "test_mae": 2423.63,
-      "test_rmse": 4565.27
+      "cv_r2": 0.8535,
+      "cv_mae": 2397.73,
+      "cv_rmse": 4410.95,
+      "cv_rmse_std": 442.39,
+      "train_r2": 0.8675,
+      "test_r2": 0.8815,
+      "test_mae": 2416.59,
+      "test_rmse": 4574.78
     },
     {
       "model": "CatBoost",
-      "cv_r2": 0.8513,
-      "cv_mae": 2428.68,
-      "cv_rmse": 4448.3,
-      "train_r2": 0.8818,
-      "test_r2": 0.8834,
-      "test_mae": 2407.35,
-      "test_rmse": 4537.1
-    },
-    {
-      "model": "XGBoost",
-      "cv_r2": 0.8484,
-      "cv_mae": 2470.11,
-      "cv_rmse": 4490.19,
-      "train_r2": 0.8948,
-      "test_r2": 0.8793,
-      "test_mae": 2463.58,
-      "test_rmse": 4616.96
-    },
-    {
-      "model": "RandomForest",
-      "cv_r2": 0.8455,
-      "cv_mae": 2517.58,
-      "cv_rmse": 4531.0,
-      "train_r2": 0.8945,
-      "test_r2": 0.8775,
-      "test_mae": 2511.47,
-      "test_rmse": 4650.56
+      "cv_r2": 0.8536,
+      "cv_mae": 2417.49,
+      "cv_rmse": 4411.82,
+      "cv_rmse_std": 423.74,
+      "train_r2": 0.8759,
+      "test_r2": 0.883,
+      "test_mae": 2411.56,
+      "test_rmse": 4546.29
     },
     {
       "model": "LightGBM",
-      "cv_r2": 0.8453,
+      "cv_r2": 0.8512,
+      "cv_mae": 2451.97,
+      "cv_rmse": 4449.16,
+      "cv_rmse_std": 440.36,
+      "train_r2": 0.8814,
+      "test_r2": 0.8801,
+      "test_mae": 2490.72,
+      "test_rmse": 4600.97
+    },
+    {
+      "model": "RandomForest",
+      "cv_r2": 0.8505,
       "cv_mae": 2497.33,
-      "cv_rmse": 4539.21,
-      "train_r2": 0.8951,
-      "test_r2": 0.8783,
-      "test_mae": 2436.38,
-      "test_rmse": 4635.53
+      "cv_rmse": 4459.74,
+      "cv_rmse_std": 407.99,
+      "train_r2": 0.8749,
+      "test_r2": 0.8766,
+      "test_mae": 2541.02,
+      "test_rmse": 4668.21
     },
     {
       "model": "MLP_NeuralNet",
-      "cv_r2": 0.8371,
-      "cv_mae": 2791.06,
-      "cv_rmse": 4659.31,
-      "train_r2": 0.8588,
-      "test_r2": 0.8806,
-      "test_mae": 2533.98,
-      "test_rmse": 4591.72
+      "cv_r2": 0.8411,
+      "cv_mae": 2625.63,
+      "cv_rmse": 4594.77,
+      "cv_rmse_std": 372.04,
+      "train_r2": 0.8607,
+      "test_r2": 0.8821,
+      "test_mae": 2459.21,
+      "test_rmse": 4562.67
     },
     {
       "model": "SVR_RBF_LogTarget",
-      "cv_r2": 0.8215,
-      "cv_mae": 2180.59,
-      "cv_rmse": 4901.21,
-      "train_r2": 0.8736,
-      "test_r2": 0.866,
-      "test_mae": 2058.55,
-      "test_rmse": 4864.75
+      "cv_r2": 0.8331,
+      "cv_mae": 1806.01,
+      "cv_rmse": 4729.24,
+      "cv_rmse_std": 405.65,
+      "train_r2": 0.8655,
+      "test_r2": 0.869,
+      "test_mae": 1759.29,
+      "test_rmse": 4809.44
+    },
+    {
+      "model": "OLS_RawBaseline",
+      "cv_r2": 0.7231,
+      "cv_mae": 4225.36,
+      "cv_rmse": 6127.01,
+      "cv_rmse_std": 361.84,
+      "train_r2": 0.7336,
+      "test_r2": 0.7974,
+      "test_mae": 4036.57,
+      "test_rmse": 5980.52
     }
   ],
   "safety_gates": [
@@ -185,9 +389,9 @@
       "detail": "checked 268 predictions, finite=True"
     },
     {
-      "name": "Quantile Interval Calibration (P10-P90 Target ~80%)",
+      "name": "Quantile Interval Calibration (95% Binomial Band 75%-85%)",
       "passed": true,
-      "detail": "empirical_coverage=81.7% (allowed=65%-95%)"
+      "detail": "empirical_coverage=82.5% (allowed=75%-85%)"
     }
   ],
   "fairness_audit": {
@@ -237,5 +441,9 @@
         "mean_bias": 211.626
       }
     ]
+  },
+  "external_behavior_check": {
+    "source": "CDC BRFSS 2020 (10 Alabama, 6 Arizona)",
+    "check_type": "Qualitative behavioral monotonicity sanity check (no ground-truth charges column)"
   }
 }

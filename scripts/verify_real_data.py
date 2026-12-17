@@ -24,7 +24,7 @@ MODELS_DIR = PATHS.models_root
 
 
 def verify_health_real() -> dict:
-    """Validate external CDC/WHO/World Bank cohorts and check interval & monotonic ordering."""
+    """Run qualitative behavioral monotonicity sanity check on CDC BRFSS 2020 profiles (no real charges)."""
     df = pd.read_csv(PATHS.health_real_profiles_csv)
     X_clean, _ = validate_inference_dataframe(df[list(INSURANCE_RAW_COLUMNS)], allow_extra_columns=False)
     reg = joblib.load(PATHS.insurance_model_dir / "champion_regressor.joblib")
@@ -48,6 +48,8 @@ def verify_health_real() -> dict:
     nonsmoker_mean = float(df_out[df_out["smoker"] == "no"]["pred_annual_charges"].mean())
     df_out.to_csv(PATHS.health_real_verified_csv, index=False)
     return {
+        "source": "CDC BRFSS 2020 (10 Alabama, 6 Arizona)",
+        "check_type": "Qualitative behavior & monotonicity sanity check (no ground-truth charges)",
         "n_profiles": int(len(df_out)),
         "nonsmoker_mean_pred": round(nonsmoker_mean, 2),
         "smoker_mean_pred": round(smoker_mean, 2),

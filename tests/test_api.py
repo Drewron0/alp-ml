@@ -27,7 +27,7 @@ def test_health_mlops_and_real_samples_endpoints():
     r2 = client.get("/api/mlops/summary")
     assert r2.status_code == 200
     m = json.loads(r2.text, parse_constant=_reject_non_finite)
-    assert len(m["model_cards"]["insurance"]["leaderboard"]) == 8
+    assert len(m["model_cards"]["insurance"]["leaderboard"]) == 9
     assert m["mlflow"]["status"] in ("ok", "degraded")
 
     r3 = client.get("/api/real-samples")
