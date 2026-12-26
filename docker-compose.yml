@@ -3,23 +3,23 @@ services:
     build: .
     container_name: impactml-api
     ports:
-      - "8000:8000"
+      - "127.0.0.1:8000:8000"
     volumes:
-      - ./models:/app/models
+      - serving-models:/app/models
       - ./data/real_verification:/app/data/real_verification
-      - ./mlops:/app/mlops
+      - tracking:/app/mlops
     restart: unless-stopped
 
   mlflow-ui:
-    image: python:3.12-slim
-    container_name: impactml-mlflow
-    working_dir: /app
-    command: >
-      sh -c "pip install --no-cache-dir mlflow>=3.0.0 &&
-      mlflow ui --backend-store-uri sqlite:///mlops/mlflow.db --host 0.0.0.0 --port 5000"
+    build: .
+    command: mlflow server --backend-store-uri sqlite:///mlops/mlflow.db --host 0.0.0.0 --port 5055 --allowed-hosts localhost:5055,127.0.0.1:5055
     ports:
-      - "5000:5000"
+      - "127.0.0.1:5055:5055"
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:5055/health"]
     volumes:
-      - ./mlops:/app/mlops
-    depends_on:
-      - impactml-api
+      - tracking:/app/mlops
+
+volumes:
+  tracking:
+  serving-models:

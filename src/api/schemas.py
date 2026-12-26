@@ -73,10 +73,10 @@ def _normalize_allowed_str(value: Any, allowed: tuple[str, ...], field_name: str
 class InsuranceRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
-    age: int = Field(34, ge=AGE_MIN, le=AGE_MAX)
+    age: int = Field(34, ge=AGE_MIN, le=64)
     sex: Literal["female", "male"] = "female"
-    bmi: float = Field(29.4, ge=BMI_MIN, le=BMI_MAX)
-    children: int = Field(1, ge=CHILDREN_MIN, le=CHILDREN_MAX)
+    bmi: float = Field(29.4, ge=16, le=53)
+    children: int = Field(1, ge=CHILDREN_MIN, le=5)
     smoker: Literal["no", "yes"] = "yes"
     region: Literal["northeast", "northwest", "southeast", "southwest"] = "southeast"
 
@@ -116,6 +116,7 @@ class CompareProfilesRequest(BaseModel):
 
     profile_a: InsuranceRequest
     profile_b: InsuranceRequest
+    save_simulation: bool = False
 
 
 class StudentRequest(BaseModel):

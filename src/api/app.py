@@ -18,7 +18,7 @@ from fastapi.staticfiles import StaticFiles
 from src.api.schemas import CompareProfilesRequest, InsuranceRequest, PhishingRequest, StudentRequest
 from src.api.telemetry import telemetry
 from src.common.logging_config import configure_logging
-from src.common.mlflow_utils import get_mlops_summary
+from src.common.mlflow_utils import get_mlops_summary, log_profile_comparison
 from src.config import MAX_JSON_BODY_BYTES, PATHS, get_cors_origins
 from src.features.phishing_extractor import (
     PROD_URL_DOM_FEATURES,
@@ -230,6 +230,8 @@ def compare_insurance_profiles(req: CompareProfilesRequest) -> dict[str, Any]:
     except DataValidationError as exc:
         raise HTTPException(status_code=422, detail=exc.report.to_dict()) from exc
 
+    if req.save_simulation:
+        result["simulation_run_id"] = log_profile_comparison(result, health_service.card)
     result["latency_ms"] = round((time.perf_counter() - t0) * 1000.0, 2)
     return result
 

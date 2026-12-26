@@ -33,16 +33,11 @@ def test_all_model_cards_and_safety_gates_pass():
 
     ins_card = json.loads((PATHS.insurance_model_dir / "model_card.json").read_text(encoding="utf-8"))
     assert ins_card["production_ready"] is True
-    assert len(ins_card["leaderboard"]) == 4
-    assert {row["model"] for row in ins_card["leaderboard"]} == {
-        "OLS_LinearRegression",
-        "Polynomial_Regression",
-        "Ridge_Regression",
-        "Lasso_Regression",
-    }
-    assert ins_card["raw_baseline_metrics"]["model"] == "OLS_LinearRegression"
-    assert ins_card["metrics"]["val_rmse"] < ins_card["raw_baseline_metrics"]["val_rmse"] - 1000.0
-    assert ins_card["tuning_child_runs_total"] == 14
+    assert {row["model"] for row in ins_card["leaderboard"]} == {"Polynomial_Regression", "XGBoost"}
+    assert all("test_rmse" not in row for row in ins_card["leaderboard"])
+    assert ins_card["metrics"]["val_rmse"] == min(row["val_rmse"] for row in ins_card["leaderboard"])
+    assert ins_card["raw_baseline_metrics"]["model"] == "Polynomial_Regression"
+    assert ins_card["tuning_child_runs_total"] == 28
     assert ins_card["dataset"]["train_rows"] == 855
     assert ins_card["dataset"]["val_rows"] == 214
     assert ins_card["dataset"]["dev_rows"] == 1069

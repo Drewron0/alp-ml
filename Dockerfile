@@ -17,8 +17,10 @@ RUN pip install --no-cache-dir -r requirements.txt
 COPY src/ ./src/
 COPY models/ ./models/
 COPY data/real_verification/ ./data/real_verification/
+COPY docs/MLv2.md ./docs/MLv2.md
+COPY data/raw/insurance/ ./data/raw/insurance/
 COPY scripts/ ./scripts/
-COPY mlops/ ./mlops/
+RUN mkdir -p /app/mlops
 
 EXPOSE 8000
 

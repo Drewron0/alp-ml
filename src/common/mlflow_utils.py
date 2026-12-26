@@ -165,3 +165,21 @@ def get_mlops_summary(tracking_uri_override: str | None = None) -> dict[str, Any
             "registered_models": [],
             "error": "MLflow store unavailable or degraded; model_card telemetry remains active.",
         }
+
+
+def log_profile_comparison(result: dict[str, Any], model_card: dict[str, Any]) -> str:
+    """Attach a hypothetical comparison to the evaluation run for the serving model."""
+    client = MlflowClient(tracking_uri=get_mlflow_tracking_uri())
+    parent = client.get_run(model_card["champion_run_id"])
+    run = client.create_run(parent.info.experiment_id, run_name="Simulasi profil",
+                            tags={"mlflow.parentRunId": parent.info.run_id, "model": result["model"]})
+    run_id = run.info.run_id
+    try:
+        client.log_dict(run_id, result, "comparison.json")
+        for key in ("cost_a", "cost_b", "delta_b_minus_a"):
+            client.log_metric(run_id, key, result[key])
+        client.set_terminated(run_id)
+    except Exception:
+        client.set_terminated(run_id, status="FAILED")
+        raise
+    return run_id

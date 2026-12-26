@@ -96,7 +96,7 @@ class HealthCostService:
             "model": self.card["champion_model"],
             "predicted_annual_cost": pred_annual,
             "monthly_equivalent": round(pred_annual / 12.0, 2),
-            "baseline_model": "OLS_LinearRegression",
+            "baseline_model": self.card["raw_baseline_metrics"]["model"],
             "baseline_annual_cost": baseline_annual,
             "baseline_delta": round(pred_annual - baseline_annual, 2),
             "bmi_category": bmi_category(float(clean_prof["bmi"])),

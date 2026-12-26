@@ -27,7 +27,7 @@ def test_health_mlops_and_real_samples_endpoints():
     r2 = client.get("/api/mlops/summary")
     assert r2.status_code == 200
     m = json.loads(r2.text, parse_constant=_reject_non_finite)
-    assert len(m["model_cards"]["insurance"]["leaderboard"]) == 4
+    assert len(m["model_cards"]["insurance"]["leaderboard"]) == 2
     assert m["mlflow"]["status"] in ("ok", "degraded")
 
     r3 = client.get("/api/real-samples")
@@ -44,7 +44,7 @@ def test_insurance_predict_and_compare_api_invariants():
     assert r.status_code == 200
     data = json.loads(r.text, parse_constant=_reject_non_finite)
     assert data["predicted_annual_cost"] > 20000
-    assert data["baseline_model"] == "OLS_LinearRegression"
+    assert data["baseline_model"] == "Polynomial_Regression"
     assert data["baseline_annual_cost"] > 0
     assert "van Geloven" in data["disclaimer"]
     assert len(data["counterfactuals"]) >= 1
@@ -123,7 +123,7 @@ def test_homepage_ui_and_legacy_routes():
     assert r.status_code == 200
     assert "HealthCost Guard" in r.text
     assert "/static/js/main.js" in r.text
-    assert "van Geloven" in r.text
+    assert "Profil pembanding" in r.text
 
     r_stu = client.post("/api/predict/student", json={
         "Hours_Studied": 10, "Attendance": 65, "Parental_Involvement": "Low",
