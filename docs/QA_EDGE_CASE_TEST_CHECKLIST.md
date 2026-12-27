@@ -119,4 +119,4 @@
 ## Suite G: Code Quality, Modularity & Git Governance
 
 - [x] **QA-G01 — Static & Hygiene Audit:** Confirm zero bare `print()` calls inside `src/`, zero inline comments or internally numbered comments, strict type annotations on all functions, zero silent `.clip()` coercion inside preprocessing, zero unescaped `innerHTML` sinks in `src/web/`, and passing `pytest -v tests/`.
-- [x] **QA-G02 — Git Governance Audit:** Confirm `.gitignore` keeps temporary files/caches out of git, commit author is `Drewron0 <aaronhans0606@gmail.com>`, and `git log` contains plain English commit sentences without `feat/xx`, `feat:`, `fix:`, or AI `Co-authored-by` trailers.
+- [x] **QA-G02 — Git Governance Audit:** Confirm `.gitignore` keeps temporary files/caches out of git, commit author is `Drewron0 <aaronhans0606@gmail.com>`, and `git log` contains plain English commit sentences without `feat/xx`, `feat:`, or `fix:` prefixes.

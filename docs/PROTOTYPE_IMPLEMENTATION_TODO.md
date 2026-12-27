@@ -9,7 +9,7 @@
 - [x] **Rule 0.1 — Single-Domain Proposal Scope:** Align the active codebase cleanly with **`Proposal ML v1`** (*HealthCost Guard* on `mirichoi0218/insurance`) so modules, MLflow experiments, tests, and the UI simulation portal center unambiguously on health insurance risk prediction (keeping or archiving multi-domain exploration cleanly without breaking traceability).
 - [x] **Rule 0.2 — Language & Commenting Hygiene:** Write all Python/JS code, docstrings, log messages, and comments in English. Place single-line comments (`#` or `//`) **only** at the top of major logical sections explaining what the block does (zero inline comments, zero internal numbering inside comments; `TODO: <reason>` comments allowed when flagging intentional follow-up work).
 - [x] **Rule 0.3 — Strict Typing & Logging:** Use full type annotations (`from __future__ import annotations`, explicit parameter and return types) on every function and method. Use `logging.getLogger(__name__)` across all `src/` modules—zero bare `print()` statements in library/API code.
-- [x] **Rule 0.4 — Git Identity & Clean Commits:** Verify `git config user.name` is `Drewron0` and `user.email` is `aaronhans0606@gmail.com`. Write commit messages and branch names as plain descriptive English sentences—**never** use `feat/`, `feat:`, `fix/`, or similar prefixes, and **never** add AI `Co-authored-by` trailers.
+- [x] **Rule 0.4 — Git Identity & Clean Commits:** Verify `git config user.name` is `Drewron0` and `user.email` is `aaronhans0606@gmail.com`. Write commit messages and branch names as plain descriptive English sentences—**never** use `feat/`, `feat:`, `fix/`, or similar prefixes.
 
 ---
 
@@ -137,4 +137,4 @@
 - [x] **6.2 CI Workflow & Repository Push Hygiene**
   - [x] Ensure `.github/workflows/ci.yml` runs lean automated verification (`pip install -r requirements.txt` + `pytest -v tests/`).
   - [x] Confirm `.gitignore` excludes caches/logs/env secrets and no stray temp/test artifacts pollute git status.
-  - [x] Commit using `Drewron0 <aaronhans0606@gmail.com>` with plain English sentence commit messages (NO `feat/` or `feat:`, NO `Co-authored-by` AI trailers) and push cleanly to `origin/main`.
+  - [x] Commit using `Drewron0 <aaronhans0606@gmail.com>` with plain English sentence commit messages (NO `feat/` or `feat:`) and push cleanly to `origin/main`.
