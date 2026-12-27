@@ -1,18 +1,189 @@
 <!doctype html>
-<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>HealthCost Guard</title><link rel="stylesheet" href="/static/simulator.css"></head>
-<body><header><strong>HealthCost Guard</strong><a href="http://127.0.0.1:5055">Eksperimen MLflow ↗</a></header>
-<main><h1>Bandingkan tagihan medis</h1><p>Isi profil hipotetis, lalu ubah satu atribut untuk melihat selisih estimasi biaya di Amerika Serikat.</p>
-<form id="profiles"><fieldset><legend>Profil awal</legend><div class="fields">
-<label>Usia (tahun)<input name="age" type="number" min="18" max="64" value="27" required></label>
-<label>BMI (kg/m²)<input name="bmi" type="number" min="16" max="53" step="any" value="29" required></label>
-<label>Jumlah anak<input name="children" type="number" min="0" max="5" value="1" required></label>
-<label>Jenis kelamin<select name="sex"><option value="female">Perempuan</option><option value="male">Laki-laki</option></select></label>
-<label>Status merokok<select name="smoker"><option value="no">Tidak merokok</option><option value="yes">Merokok</option></select></label>
-<label>Wilayah AS<select name="region"><option>southeast</option><option>southwest</option><option>northeast</option><option>northwest</option></select></label>
-</div></fieldset><fieldset><legend>Profil pembanding</legend><div class="fields">
-<label>Atribut yang diubah<select id="attribute"><option value="age">Usia</option><option value="bmi">BMI</option><option value="smoker">Status merokok</option></select></label>
-<label id="alternative-label">Usia pembanding (tahun)<input id="alternative" type="number" min="18" max="64" value="51" required></label>
-</div></fieldset><button>Hitung perbandingan</button></form>
-<section id="result" aria-live="polite"></section><p class="note">Perbandingan profil hipotetis disimpan di MLflow lokal. Selisih estimasi antarprofil tidak membuktikan dampak perubahan perilaku pada tagihan seseorang.</p>
-</main><script type="module" src="/static/js/main.js"></script></body></html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>HealthCost Guard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/simulator.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3l7 3v6c0 4.5-3 7.8-7 9-4-1.2-7-4.5-7-9V6l7-3z"></path>
+            <path d="M9 12l2 2 4-4"></path>
+          </svg>
+        </span>
+        <span class="brand-name">HealthCost Guard</span>
+      </div>
+
+      <nav class="header-nav" aria-label="Menu utama">
+        <button type="button" id="toggle-saved" class="header-btn" aria-expanded="false" aria-controls="saved-drawer">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path>
+          </svg>
+          <span id="saved-toggle-label">Tersimpan (0)</span>
+        </button>
+        <a class="header-btn" href="http://127.0.0.1:5055" target="_blank" rel="noopener noreferrer">
+          <span>MLflow</span>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M14 5h5v5"></path>
+            <path d="M19 5l-9 9"></path>
+            <path d="M19 14v3a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h3"></path>
+          </svg>
+        </a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="page">
+    <section id="saved-drawer" class="card saved-drawer" aria-labelledby="saved-heading" hidden>
+      <div class="card-head">
+        <div class="head-inline">
+          <h2 id="saved-heading">Profil tersimpan</h2>
+          <span id="saved-count" class="caption">0</span>
+        </div>
+        <button type="button" id="close-saved" class="btn-icon" aria-label="Tutup profil tersimpan">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M18 6L6 18"></path>
+            <path d="M6 6l12 12"></path>
+          </svg>
+        </button>
+      </div>
+      <div id="saved-list" class="saved-list"></div>
+      <div id="saved-editor" class="saved-editor" hidden></div>
+    </section>
+
+    <div class="hero-row">
+      <div>
+        <h1>Bandingkan tagihan medis</h1>
+        <p class="caption hero-sub">Atur profil di kiri, pantau grafik biaya tahunan di kanan.</p>
+      </div>
+      <span id="model-caption" class="caption"></span>
+    </div>
+
+    <div class="studio-grid">
+      <!-- Left: Compact tabbed profile builder -->
+      <form id="profiles" class="card builder-card" novalidate aria-label="Profil pembanding">
+        <div class="tabs-bar">
+          <div id="profile-tabs" class="tabs" role="tablist" aria-label="Daftar profil"></div>
+          <button type="button" id="add-profile" class="btn-icon" title="Tambah profil" aria-label="Tambah profil pembanding">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 5v14"></path>
+              <path d="M5 12h14"></path>
+            </svg>
+          </button>
+        </div>
+
+        <div class="editor-head">
+          <div class="editor-title-wrap">
+            <input id="active-name" type="text" class="profile-name-input" maxlength="40" aria-label="Nama profil aktif">
+            <span id="active-role-caption" class="caption">Acuan</span>
+          </div>
+          <div class="editor-actions">
+            <button type="button" id="save-active" class="btn-icon" title="Simpan profil" aria-label="Simpan profil">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path>
+              </svg>
+            </button>
+            <button type="button" id="dup-active" class="btn-icon" title="Duplikat profil" aria-label="Duplikat profil">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="9" y="9" width="11" height="11" rx="2.5"></rect>
+                <path d="M6 15H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v1"></path>
+              </svg>
+            </button>
+            <button type="button" id="del-active" class="btn-icon btn-icon-danger" title="Hapus profil" aria-label="Hapus profil" hidden>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M4 7h16"></path>
+                <path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2"></path>
+                <path d="M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12"></path>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <div id="active-fields" class="editor-body"></div>
+
+        <div class="editor-foot">
+          <button type="submit" id="submit-btn" class="btn btn-primary btn-full">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M4 19h16"></path>
+              <path d="M7 15v-4"></path>
+              <path d="M12 15V7"></path>
+              <path d="M17 15v-2"></path>
+            </svg>
+            <span>Simpan simulasi ke MLflow</span>
+          </button>
+          <span id="form-status" class="caption editor-status" role="status" aria-live="polite"></span>
+        </div>
+      </form>
+
+      <!-- Right: Visual analytics dashboard -->
+      <section id="result" class="dashboard-col" aria-live="polite">
+        <div class="kpi-strip" id="kpi-strip"></div>
+
+        <div class="charts-grid">
+          <div class="card chart-card">
+            <div class="chart-head">
+              <h2>Estimasi biaya tahunan</h2>
+              <span class="caption">Garis putus = acuan</span>
+            </div>
+            <div id="bar-chart" class="chart-body"></div>
+          </div>
+
+          <div class="card chart-card">
+            <div class="chart-head">
+              <h2>Selisih terhadap acuan</h2>
+              <span class="caption">Lebih murah / mahal</span>
+            </div>
+            <div id="delta-chart" class="chart-body"></div>
+          </div>
+        </div>
+
+        <div class="card chart-card">
+          <div class="chart-head">
+            <h2>Posisi BMI terhadap estimasi</h2>
+            <div class="legend-inline caption">
+              <span class="legend-item"><span class="legend-dot dot-base"></span>Acuan</span>
+              <span class="legend-item"><span class="legend-dot dot-non"></span>Tidak merokok</span>
+              <span class="legend-item"><span class="legend-dot dot-smoke"></span>Merokok</span>
+            </div>
+          </div>
+          <div id="scatter-chart" class="scatter-wrap"></div>
+        </div>
+      </section>
+    </div>
+
+    <!-- Clean centered comparison table -->
+    <section class="card table-card" aria-labelledby="table-heading">
+      <div class="card-head">
+        <h2 id="table-heading">Ringkasan profil pembanding</h2>
+        <span id="table-meta" class="caption">Klik baris untuk mengedit profil</span>
+      </div>
+      <div class="table-wrap">
+        <table class="compare-table" id="compare-table">
+          <thead>
+            <tr>
+              <th scope="col">Profil</th>
+              <th scope="col">Atribut utama</th>
+              <th scope="col">Estimasi / tahun</th>
+              <th scope="col">Selisih</th>
+              <th scope="col">Perubahan</th>
+            </tr>
+          </thead>
+          <tbody id="table-body"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <p class="caption footnote">Simulasi pola prediksi model dari data Amerika Serikat, bukan jaminan tagihan atau bukti sebab-akibat.</p>
+  </main>
+
+  <script type="module" src="/static/js/main.js"></script>
+</body>
+</html>
