@@ -2,6 +2,8 @@
 
 Simulator lokal untuk membandingkan estimasi tagihan medis tahunan di Amerika Serikat pada beberapa profil hipotetis sekaligus (dengan grafik biaya, selisih, sebaran BMI, tabel perbandingan, dan penyimpanan profil di browser).
 
+Untuk pengembangan berbasis data riil, [definisi target dan kohort MEPS](data/meps_development/README.md) menetapkan tagihan penyedia layanan per orang per tahun dalam dolar AS 2015, di luar obat resep. Model simulator yang tersimpan masih berasal dari eksperimen MLv2.
+
 Proposal MLv2 membandingkan Polynomial Regression dengan XGBoost pada data asuransi menggunakan pemisahan 855 data latih, 214 validasi, dan 268 uji. Detail protokol eksperimen, alasan parameter, dan batas akses tersedia di [docs/MLv2.md](docs/MLv2.md).
 
 ## Setup Lokal (Teammate)
