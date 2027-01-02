@@ -1,1 +1,0 @@
-# FastAPI serving app
