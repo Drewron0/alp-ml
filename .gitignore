@@ -22,3 +22,5 @@ logs/
 Thumbs.db
 .vscode/
 .env
+
+AGENTS.md
