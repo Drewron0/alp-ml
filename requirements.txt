@@ -1,0 +1,6 @@
+pandas
+scikit-learn
+xgboost
+mlflow>=3.0
+fastapi
+uvicorn

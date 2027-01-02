@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>XGBoost Predictor</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 480px; margin: 2rem auto; padding: 0 1rem; color: #1f2937; }
+    h1 { font-size: 1.4rem; margin-bottom: 0.25rem; }
+    .meta { color: #6b7280; font-size: 0.9rem; margin-bottom: 1.25rem; }
+    label { display: block; font-size: 0.9rem; font-weight: 500; margin-top: 0.85rem; }
+    input, select { width: 100%; padding: 0.5rem; margin-top: 0.25rem; box-sizing: border-box; border: 1px solid #d1d5db; border-radius: 6px; font-size: 0.95rem; }
+    button { width: 100%; margin-top: 1.25rem; padding: 0.65rem; background: #111827; color: #fff; border: 0; border-radius: 6px; font-size: 0.95rem; cursor: pointer; }
+    button:disabled { opacity: 0.6; cursor: wait; }
+    #result { margin-top: 1.25rem; padding: 0.85rem; border-radius: 6px; background: #f3f4f6; font-weight: 600; display: none; }
+    #result.error { background: #fee2e2; color: #991b1b; }
+  </style>
+</head>
+<body>
+  <h1>XGBoost Predictor</h1>
+  <div id="meta" class="meta">Loading schema...</div>
+  <form id="predict-form"></form>
+  <div id="result"></div>
+
+  <script>
+    const metaEl = document.getElementById("meta");
+    const formEl = document.getElementById("predict-form");
+    const resultEl = document.getElementById("result");
+    let schemaFeatures = [];
+
+    function showResult(text, isError = false) {
+      resultEl.textContent = text;
+      resultEl.className = isError ? "error" : "";
+      resultEl.style.display = "block";
+    }
+
+    async function loadSchema() {
+      const res = await fetch("/schema");
+      if (!res.ok) throw new Error("Failed to load dataset schema.");
+      const data = await res.json();
+      schemaFeatures = data.features;
+      metaEl.textContent = `Target: ${data.target} (${data.task})`;
+
+      formEl.innerHTML = "";
+      for (const feat of schemaFeatures) {
+        const label = document.createElement("label");
+        label.textContent = feat.name;
+        label.htmlFor = `field-${feat.name}`;
+
+        let control;
+        if (feat.type === "category") {
+          control = document.createElement("select");
+          for (const opt of feat.options) {
+            const o = document.createElement("option");
+            o.value = opt;
+            o.textContent = opt;
+            control.appendChild(o);
+          }
+        } else {
+          control = document.createElement("input");
+          control.type = "number";
+          control.step = "any";
+          control.required = true;
+          control.value = feat.default;
+        }
+        control.id = `field-${feat.name}`;
+        control.name = feat.name;
+        formEl.append(label, control);
+      }
+
+      const btn = document.createElement("button");
+      btn.type = "submit";
+      btn.textContent = "Predict";
+      formEl.appendChild(btn);
+    }
+
+    formEl.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const payload = {};
+      for (const feat of schemaFeatures) {
+        const raw = document.getElementById(`field-${feat.name}`).value;
+        payload[feat.name] = feat.type === "number" ? Number(raw) : raw;
+      }
+
+      const btn = formEl.querySelector("button");
+      btn.disabled = true;
+      try {
+        const res = await fetch("/predict", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || "Prediction failed.");
+        showResult(`Prediction: ${data.prediction}`);
+      } catch (err) {
+        showResult(err.message, true);
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    loadSchema().catch((err) => showResult(err.message, true));
+  </script>
+</body>
+</html>
